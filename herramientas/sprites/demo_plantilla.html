@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>BYTE BANDIDO – demo de sprites</title>
+<style>
+body{margin:0;background:#0e0a1c;color:#f4f0e8;font-family:monospace;display:flex;flex-direction:column;align-items:center;padding:16px}
+h1{color:#fcd040;font-size:20px;margin:4px 0}
+canvas{image-rendering:pixelated;width:960px;max-width:100%;border:3px solid #f4f0e8}
+.panel{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap;justify-content:center}
+button{font:inherit;padding:8px 14px;background:#2a2048;color:#f4f0e8;border:2px solid #f4f0e8;cursor:pointer}
+button.activo{background:#fcd040;color:#0e0a1c}
+p{color:#9c9eb2;margin:4px}
+</style></head><body>
+<h1>BYTE BANDIDO · Creá a Skitch</h1>
+<div class="panel"><span style="align-self:center">Tono de piel:</span>
+<button id="claro" class="activo">Claro</button><button id="oscuro">Oscuro</button></div>
+<canvas id="c" width="320" height="180" tabindex="0"></canvas>
+<p>← → caminar · ↑ saltar · ESPACIO festejar · S susto · A atrapado</p>
+<script>
+const D = __DATOS__;
+const cargar = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+(async () => {
+  const [fondo, claro, oscuro, bit, moneda] = await Promise.all([D.fondo, D.claro, D.oscuro, D.bit, D.moneda].map(cargar));
+  const hojas = { claro, oscuro };
+  let tono = 'claro';
+  for (const t of ['claro', 'oscuro']) document.getElementById(t).onclick = (e) => {
+    tono = t; document.querySelectorAll('button').forEach(b => b.classList.toggle('activo', b.id === t)); e.target.blur();
+  };
+  const ctx = document.getElementById('c').getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const teclas = {};
+  let especial = null, especialHasta = 0;
+  addEventListener('keydown', e => {
+    teclas[e.key] = true;
+    if (['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key)) e.preventDefault();
+    const mapa = { ' ': 'festejar', 's': 'susto', 'a': 'atrapado', 'ArrowUp': 'saltar' };
+    if (mapa[e.key] && !e.repeat) { especial = mapa[e.key]; especialHasta = performance.now() + 900; }
+  });
+  addEventListener('keyup', e => { teclas[e.key] = false; });
+  let x = 150, izq = false, prev = performance.now();
+  const monedas = [60, 220, 260].map(mx => ({ x: mx, ok: false }));
+  function dibujar(ahora, hoja, a, ax, ay, w, h, flip) {
+    const f = Math.floor(ahora / 1000 * a.fps) % a.cuadros;
+    ctx.save();
+    if (flip) { ctx.translate(Math.round(ax) + w, Math.round(ay)); ctx.scale(-1, 1); ctx.drawImage(hoja, f * w, a.fila * h, w, h, 0, 0, w, h); }
+    else ctx.drawImage(hoja, f * w, a.fila * h, w, h, Math.round(ax), Math.round(ay), w, h);
+    ctx.restore();
+  }
+  function bucle(ahora) {
+    const dt = Math.min(0.05, (ahora - prev) / 1000); prev = ahora;
+    let anim = 'quieto';
+    if (teclas['ArrowRight']) { x += 60 * dt; izq = false; anim = 'caminar'; }
+    if (teclas['ArrowLeft']) { x -= 60 * dt; izq = true; anim = 'caminar'; }
+    x = Math.max(0, Math.min(304, x));
+    if (especial && ahora < especialHasta) anim = especial; else especial = null;
+    let y = 120;
+    if (anim === 'saltar') { const t = 1 - (especialHasta - ahora) / 900; y -= Math.sin(Math.PI * t) * 26; }
+    ctx.drawImage(fondo, 0, 0);
+    for (const m of monedas) {
+      if (!m.ok && Math.abs(m.x - (x + 4)) < 10) { m.ok = true; especial = 'festejar'; especialHasta = ahora + 700; }
+      if (!m.ok) { const f = Math.floor(ahora / 120) % 4; ctx.drawImage(moneda, f * 8, 0, 8, 8, m.x, 126 + Math.round(Math.sin(ahora / 300) * 2), 8, 8); }
+    }
+    if (monedas.every(m => m.ok)) setTimeout(() => monedas.forEach(m => m.ok = false), 1500);
+    dibujar(ahora, bit, D.animBit.volar, (ahora / 30) % 360 - 20, 40 + Math.sin(ahora / 400) * 10, 16, 16, false);
+    dibujar(ahora, hojas[tono], D.anim[anim], x, y, 16, 24, izq);
+    requestAnimationFrame(bucle);
+  }
+  requestAnimationFrame(bucle);
+})();
+</script></body></html>

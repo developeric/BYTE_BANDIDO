@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "@fontsource/press-start-2p/400.css";
+
+/* ---------- Estilo pixel de BYTE BANDIDO ---------- */
+@theme {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --color-noche: #0e0a1c;
+  --color-noche2: #1a1430;
+  --color-panel: #241c40;
+  --color-oro: #fcd040;
+  --color-oro2: #cc8c18;
+  --color-rojo: #d63c3c;
+  --color-verde: #40a054;
+  --color-terminal: #6be08a;
+  --color-celeste: #6ebef0;
+  --color-gris: #9c9eb2;
+}
+
+html,
+body {
+  background: var(--color-noche);
+  color: #f4f0e8;
+}
+
+img.pixel,
+canvas.pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Borde de 8 bits: doble línea dura, sin redondeos */
+.borde-pixel {
+  border: 3px solid #f4f0e8;
+  box-shadow:
+    0 0 0 3px #0e0a1c,
+    inset 0 0 0 3px #0e0a1c;
+}
+
+.boton-pixel {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 10px 14px;
+  background: #2a2048;
+  color: #f4f0e8;
+  border: 3px solid #f4f0e8;
+  box-shadow: 3px 3px 0 #0e0a1c;
+  cursor: pointer;
+}
+.boton-pixel:hover:not(:disabled) {
+  background: #fcd040;
+  color: #0e0a1c;
+}
+.boton-pixel:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #0e0a1c;
+}
+.boton-pixel:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.boton-pixel:focus-visible {
+  outline: 3px solid #6ebef0;
+  outline-offset: 2px;
+}
+.boton-oro {
+  background: #fcd040;
+  color: #0e0a1c;
+}
+
+.scroll-pixel::-webkit-scrollbar {
+  width: 10px;
+}
+.scroll-pixel::-webkit-scrollbar-track {
+  background: #0e0a1c;
+}
+.scroll-pixel::-webkit-scrollbar-thumb {
+  background: #5c5e74;
+  border: 2px solid #0e0a1c;
+}
+
+@keyframes parpadeo {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.cursor-parpadeo {
+  animation: parpadeo 1s steps(1) infinite;
+}
+
+@keyframes vibrar {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+.vibrar {
+  animation: vibrar 0.2s steps(2) 3;
+}

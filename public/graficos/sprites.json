@@ -1,0 +1,515 @@
+{
+  "escala_recomendada": 4,
+  "resolucion_base": [
+    320,
+    180
+  ],
+  "hojas": {
+    "skitch": {
+      "archivos": {
+        "claro": "personajes/skitch_claro.png",
+        "oscuro": "personajes/skitch_oscuro.png",
+        "base_para_cambiar_tono": "personajes/skitch_base.png"
+      },
+      "cuadro": [
+        16,
+        24
+      ],
+      "mira_hacia": "derecha (para la izquierda, espejar)",
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        },
+        "caminar": {
+          "fila": 1,
+          "cuadros": 4,
+          "fps": 8
+        },
+        "saltar": {
+          "fila": 2,
+          "cuadros": 1,
+          "fps": 1
+        },
+        "festejar": {
+          "fila": 3,
+          "cuadros": 2,
+          "fps": 4
+        },
+        "susto": {
+          "fila": 4,
+          "cuadros": 2,
+          "fps": 12
+        },
+        "atrapado": {
+          "fila": 5,
+          "cuadros": 2,
+          "fps": 4
+        },
+        "hackear": {
+          "fila": 6,
+          "cuadros": 2,
+          "fps": 3
+        }
+      },
+      "colores_de_tono": {
+        "base": {
+          "piel": [
+            240,
+            196,
+            160
+          ],
+          "sombra": [
+            198,
+            146,
+            112
+          ],
+          "pelo": [
+            96,
+            58,
+            30
+          ]
+        },
+        "claro": {
+          "piel": [
+            240,
+            196,
+            160
+          ],
+          "sombra": [
+            198,
+            146,
+            112
+          ],
+          "pelo": [
+            96,
+            58,
+            30
+          ]
+        },
+        "oscuro": {
+          "piel": [
+            126,
+            80,
+            50
+          ],
+          "sombra": [
+            88,
+            52,
+            32
+          ],
+          "pelo": [
+            28,
+            20,
+            18
+          ]
+        }
+      }
+    },
+    "selecta": {
+      "archivo": "personajes/selecta.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "indice": {
+      "archivo": "personajes/indice.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "codicia": {
+      "archivo": "personajes/codicia.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "prestado": {
+      "archivo": "personajes/prestado.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "vera": {
+      "archivo": "personajes/vera.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "gato": {
+      "archivo": "personajes/gato.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "guardia": {
+      "archivo": "personajes/guardia.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "vecino": {
+      "archivo": "personajes/vecino.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "vecina": {
+      "archivo": "personajes/vecina.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "concejal": {
+      "archivo": "personajes/concejal.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "cocinera": {
+      "archivo": "personajes/cocinera.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "bit": {
+      "archivo": "personajes/bit.png",
+      "cuadro": [
+        16,
+        16
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        },
+        "aleteo": {
+          "fila": 1,
+          "cuadros": 2,
+          "fps": 6
+        },
+        "volar": {
+          "fila": 2,
+          "cuadros": 2,
+          "fps": 8
+        }
+      }
+    }
+  },
+  "retratos": {
+    "tamano": [
+      20,
+      20
+    ],
+    "archivos": {
+      "skitch_claro": "retratos/skitch_claro.png",
+      "skitch_oscuro": "retratos/skitch_oscuro.png",
+      "selecta": "retratos/selecta.png",
+      "indice": "retratos/indice.png",
+      "codicia": "retratos/codicia.png",
+      "prestado": "retratos/prestado.png",
+      "vera": "retratos/vera.png",
+      "gato": "retratos/gato.png",
+      "guardia": "retratos/guardia.png",
+      "vecino": "retratos/vecino.png",
+      "vecina": "retratos/vecina.png",
+      "concejal": "retratos/concejal.png",
+      "cocinera": "retratos/cocinera.png",
+      "bit": "retratos/bit.png"
+    }
+  },
+  "tileset": {
+    "archivo": "tiles/tileset.png",
+    "tile": [
+      16,
+      16
+    ],
+    "columnas": 6,
+    "indices": {
+      "ladrillo": 0,
+      "ventana_apagada": 1,
+      "ventana_prendida": 2,
+      "puerta_arriba": 3,
+      "puerta_abajo": 4,
+      "techo": 5,
+      "techo_borde": 6,
+      "vereda": 7,
+      "calle": 8,
+      "calle_linea": 9,
+      "piedra": 10,
+      "reja": 11,
+      "arbusto": 12,
+      "tacho": 13,
+      "papel_pared": 14,
+      "zocalo": 15,
+      "piso_cocina": 16,
+      "columna": 17
+    },
+    "extra": {
+      "farol": {
+        "archivo": "tiles/farol.png",
+        "tamano": [
+          16,
+          48
+        ]
+      }
+    },
+    "muebles": {
+      "mesa": "objetos/mesa.png",
+      "heladera": "objetos/heladera.png",
+      "cuadro_codicia": "objetos/cuadro_codicia.png",
+      "dardo": "objetos/dardo.png",
+      "lampara": "objetos/lampara.png"
+    }
+  },
+  "objetos": {
+    "caja_fuerte": {
+      "archivo": "objetos/caja_fuerte.png",
+      "cuadro": [
+        16,
+        16
+      ],
+      "cuadros": 1
+    },
+    "caja_fuerte_abierta": {
+      "archivo": "objetos/caja_fuerte_abierta.png",
+      "cuadro": [
+        17,
+        16
+      ],
+      "cuadros": 1
+    },
+    "moneda": {
+      "archivo": "objetos/moneda.png",
+      "cuadro": [
+        8,
+        8
+      ],
+      "cuadros": 4
+    },
+    "alarma": {
+      "archivo": "objetos/alarma.png",
+      "cuadro": [
+        8,
+        8
+      ],
+      "cuadros": 2
+    },
+    "notebook": {
+      "archivo": "objetos/notebook.png",
+      "cuadro": [
+        16,
+        16
+      ],
+      "cuadros": 2
+    },
+    "bolsa_botin": {
+      "archivo": "objetos/bolsa_botin.png",
+      "cuadro": [
+        16,
+        16
+      ],
+      "cuadros": 1
+    },
+    "patrullero": {
+      "archivo": "objetos/patrullero.png",
+      "cuadro": [
+        48,
+        24
+      ],
+      "cuadros": 2
+    }
+  },
+  "ui": {
+    "caja_dialogo": {
+      "archivo": "ui/caja_dialogo.png",
+      "nueve_partes_borde": 4
+    },
+    "barra_sospecha": {
+      "marco": "ui/barra_sospecha_marco.png",
+      "interior": [
+        2,
+        2,
+        62,
+        6
+      ],
+      "colores": {
+        "verde_0_39": [
+          64,
+          160,
+          84
+        ],
+        "amarillo_40_69": [
+          252,
+          208,
+          64
+        ],
+        "rojo_70_100": [
+          214,
+          60,
+          60
+        ]
+      }
+    },
+    "numeros": {
+      "archivo": "ui/numeros_3x5.png",
+      "cuadro": [
+        4,
+        5
+      ],
+      "orden": "0123456789"
+    },
+    "iconos": {
+      "libreta": "ui/libreta.png",
+      "pista": "ui/pista.png",
+      "tienda": "ui/tienda.png",
+      "sirena": "ui/sirena.png",
+      "moneda_chica": "ui/moneda_chica.png",
+      "app_mensajes": "ui/app_mensajes.png",
+      "app_objetivos": "ui/app_objetivos.png",
+      "app_banco": "ui/app_banco.png",
+      "app_ajustes": "ui/app_ajustes.png",
+      "celular": "ui/celular.png",
+      "honor_aureola": "ui/honor_aureola.png",
+      "honor_cuernos": "ui/honor_cuernos.png"
+    },
+    "logo": "ui/logo.png",
+    "celular_marco": {
+      "archivo": "ui/celular_marco.png",
+      "pantalla": [
+        8,
+        20,
+        80,
+        129
+      ]
+    }
+  },
+  "fondos": {
+    "tamano": [
+      320,
+      180
+    ],
+    "capas_parallax": {
+      "cielo": {
+        "archivo": "fondos/capa_cielo.png",
+        "velocidad": 0.0
+      },
+      "edificios_lejos": {
+        "archivo": "fondos/capa_edificios_lejos.png",
+        "velocidad": 0.2
+      },
+      "edificios_cerca": {
+        "archivo": "fondos/capa_edificios_cerca.png",
+        "velocidad": 0.6
+      },
+      "suelo": {
+        "archivo": "fondos/capa_suelo.png",
+        "velocidad": 1.0
+      }
+    },
+    "lluvia": {
+      "archivo": "fondos/lluvia.png",
+      "cuadros": 3,
+      "fps": 12
+    },
+    "escenas": {
+      "pantalla_titulo": "fondos/pantalla_titulo.png",
+      "barrio_las_moras": "fondos/barrio_las_moras.png",
+      "callejon_municipalidad": "fondos/callejon_municipalidad.png",
+      "mansion_prestado": "fondos/mansion_prestado.png",
+      "guarida_selecta": "fondos/guarida_selecta.png",
+      "centro_banco": "fondos/centro_banco.png"
+    },
+    "nota_suelo": "Los personajes pisan en y = 144 (borde superior de la vereda)."
+  }
+}
