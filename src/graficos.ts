@@ -10,9 +10,9 @@ import type { Buzo } from './engine/tienda'
 
 const BASE = `${import.meta.env.BASE_URL}graficos/`
 
-export const FONDOS: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'guarida_selecta', 'centro_banco', 'mansion_prestado']
-const SPRITES_NPC: SpriteActor[] = ['selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice']
-const RETRATOS = ['skitch_claro', 'skitch_oscuro', 'developeric', 'selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'codicia'] as const
+export const FONDOS: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'guarida_selecta', 'centro_banco', 'mansion_prestado', 'puerto_muelle', 'torre_codicia', 'comisaria']
+const SPRITES_NPC: SpriteActor[] = ['selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'gato', 'codicia', 'lalo', 'mamba']
+const RETRATOS = ['skitch_claro', 'skitch_oscuro', 'developeric', 'selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'codicia', 'gato', 'lalo', 'mamba'] as const
 const ICONOS = ['moneda_chica', 'sirena', 'honor_aureola', 'honor_cuernos', 'app_mensajes', 'app_objetivos', 'app_banco', 'app_ajustes', 'tienda', 'libreta', 'pista', 'celular'] as const
 
 /** Filas de la hoja de Skitch (ver graficos/sprites.json). */
@@ -114,6 +114,10 @@ export const NOMBRES: Record<Personaje, string> = {
   guardia: 'Guardia',
   developeric: 'Developeric',
   narrador: '',
+  gato: 'Gato Cartesiano',
+  codicia: 'Clemente Codicia',
+  lalo: 'Lalo, el sereno',
+  mamba: 'Mamba Ruiz',
 }
 
 // ---------------- Recolorear el buzo de Skitch ----------------
@@ -179,4 +183,4 @@ export function dibujarCuadro(
 }
 
 /** Fondos donde llueve (los de exterior). */
-export const FONDOS_CON_LLUVIA: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'centro_banco', 'mansion_prestado']
+export const FONDOS_CON_LLUVIA: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'centro_banco', 'mansion_prestado', 'puerto_muelle']

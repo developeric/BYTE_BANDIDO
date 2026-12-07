@@ -13,7 +13,9 @@ import {
   elegirOpcion,
   iniciarNivel,
   ingresarCodigo,
+  cumple,
   limiteTransferencia,
+  motivoBloqueo,
   nivelDesbloqueado,
   nivelTerminado,
   nuevaPartida,
@@ -66,8 +68,9 @@ function jugarActo(estrategia: 'bueno' | 'malo'): Partida {
 
 // ------------------------------------------------------------------
 describe('datos de los niveles', () => {
-  it('Golpe 0 + 13 golpes, ids 0..13, todos con concepto en la Libreta', () => {
-    expect(niveles.map((n) => n.id)).toEqual(Array.from({ length: 14 }, (_, i) => i))
+  it('Golpe 0 + 27 golpes (Actos 1 y 2), ids 0..27, todos con concepto en la Libreta', () => {
+    expect(niveles.map((n) => n.id)).toEqual(Array.from({ length: 28 }, (_, i) => i))
+    expect(niveles.filter((n) => n.acto === 2).map((n) => n.id)).toEqual(Array.from({ length: 14 }, (_, i) => i + 14))
     for (const n of niveles) expect(LIBRETA[n.concepto], n.concepto).toBeDefined()
   })
 
@@ -143,7 +146,7 @@ describe('datos de los niveles', () => {
           if (o.etiqueta === 'necesita') expect(o.honor!).toBeLessThan(0)
           if (o.etiqueta === 'dilema') expect(o.efecto).toBeDefined()
           else {
-            expect(o.vars?.vecino_id).toBeDefined()
+            expect(o.vars?.vecino_id ?? o.vars?.cuenta_id).toBeDefined()
             expect(o.trasRobo?.length).toBeGreaterThan(0)
           }
         }
@@ -162,8 +165,8 @@ describe('datos de los niveles', () => {
 })
 
 // ------------------------------------------------------------------
-describe('partida completa del Acto 1', () => {
-  it('camino BUENO: termina los 13 golpes con honor alto y el barrio lleno', () => {
+describe('partida completa (Actos 1 y 2)', () => {
+  it('camino BUENO: termina los 27 golpes con honor alto y el barrio lleno', () => {
     const p = jugarActo('bueno')
     expect(p.completados).toEqual(niveles.map((n) => n.id))
     expect(siguienteNivel(p)).toBeNull()
@@ -177,11 +180,12 @@ describe('partida completa del Acto 1', () => {
   it('camino MALO: termina con honor negativo, más botín y el barrio vacío', () => {
     const bueno = jugarActo('bueno')
     const malo = jugarActo('malo')
-    expect(malo.completados).toHaveLength(14)
+    expect(malo.completados).toHaveLength(niveles.length)
     expect(malo.honor).toBeLessThanOrEqual(-60)
     expect(tituloHonor(malo.honor).lado).toBe('malo')
     expect(malo.botin).toBeGreaterThan(bueno.botin)
-    expect(malo.barrio).toBe(0)
+    // En el Acto 2 hasta el camino malo termina robándole a una empresa fantasma (los ahorros de Lalo ya no están).
+    expect(malo.barrio).toBeLessThan(bueno.barrio / 10)
   })
 
   it('el final del acto cambia según el honor', () => {
@@ -198,6 +202,99 @@ describe('partida completa del Acto 1', () => {
 })
 
 // ------------------------------------------------------------------
+// ------------------------------------------------------------------
+/** Juega desde cero hasta terminar el golpe `hasta`, eligiendo lo indicado en cada golpe (o lo "bueno"). */
+function jugarCon(eleccion: Record<number, string>, hasta = 27, estrategia: 'bueno' | 'malo' = 'bueno'): { partida: Partida; ultimo: Resultado } {
+  let p = nuevaPartida('claro')
+  let ultimo = iniciarNivel(p, 0)
+  for (const n of niveles) {
+    if (n.id > hasta) break
+    ultimo = iniciarNivel(p, n.id)
+    p = ultimo.partida
+    while (!nivelTerminado(p)) {
+      const paso = pasoActual(p)!
+      const accion: Accion = paso.tipo === 'eleccion' && eleccion[n.id] ? { tipo: 'elegir', opcion: eleccion[n.id] } : resolverPaso(SQL, p, estrategia)!
+      const antes = p.paso
+      ultimo = aplicar(p, accion)
+      p = ultimo.partida
+      expect(p.paso, `golpe ${n.id}: ${JSON.stringify(accion)}`).toBe(antes + 1)
+    }
+  }
+  return { partida: p, ultimo }
+}
+const textos = (r: Resultado) => r.dialogo.map((l) => l.texto).join(' | ')
+
+describe('Acto 2: decisiones con consecuencias', () => {
+  it('el Golpe 22 es una trampa: atrapan a Skitch sin multa', () => {
+    const antes = jugarCon({}, 21).partida
+    const { partida, ultimo } = jugarCon({}, 22)
+    expect(ultimo.efectos).toContain('atrapado')
+    expect(ultimo.efectos).toContain('nivel')
+    expect(partida.atrapadas).toBe(antes.atrapadas)
+    expect(partida.botin).toBeGreaterThan(antes.botin)
+    expect(textos(ultimo)).toMatch(/Mamba/)
+  })
+
+  it('matar a Lalo pasa fuera de cámara, hunde el honor y Bit se va de la banda', () => {
+    const vivo = jugarCon({ 20: 'explicar' }, 20).partida
+    let p = jugarCon({ 20: 'explicar' }, 19).partida
+    let r = iniciarNivel(p, 20)
+    r = aplicar(r.partida, resolverPaso(SQL, r.partida, 'bueno')!)
+    const honorAntes = r.partida.honor
+    r = elegirOpcion(r.partida, 'silenciar')
+    expect(r.efectos).toContain('apagon')
+    expect(r.efectos).not.toContain('acierto')
+    p = r.partida
+    expect(p.honor).toBe(Math.max(-100, honorAntes - 60))
+    expect(p.honor).toBeLessThan(vivo.honor)
+    expect(cumple({ eligio: { nivel: 20, opcion: 'silenciar' } }, p)).toBe(true)
+    // Bit ya no aparece en la escena del Golpe 21
+    const bit21 = niveles.find((n) => n.id === 21)!.actores.find((a) => a.sprite === 'bit')!
+    expect(cumple(bit21.si, p)).toBe(false)
+    expect(cumple(bit21.si, vivo)).toBe(true)
+  })
+
+  it('lo que pasó con Lalo cambia el interrogatorio y bloquea opciones después', () => {
+    const conLalo = (op: string) => {
+      const { partida } = jugarCon({ 20: op }, 22)
+      return { partida, intro: textos(iniciarNivel(partida, 23)) }
+    }
+    expect(conLalo('explicar').intro).toMatch(/buen pibe/)
+    expect(conLalo('sobornar').intro).toMatch(/declaró contra vos/)
+    const muerto = conLalo('silenciar')
+    expect(muerto.intro).toMatch(/sacaron del agua/)
+    // En el Golpe 23, "no decir nada" necesita que Bit siga en la banda
+    const callar = (niveles.find((n) => n.id === 23)!.pasos.find((x) => x.tipo === 'eleccion') as { opciones: Opcion[] }).opciones.find((o) => o.id === 'callar')!
+    expect(motivoBloqueo(callar, muerto.partida)).toMatch(/Bit se fue/)
+    expect(motivoBloqueo(callar, conLalo('explicar').partida)).toBeNull()
+  })
+
+  it('delatar a Selecta la saca de la historia', () => {
+    const { partida } = jugarCon({ 23: 'delatar' }, 24)
+    const intro25 = textos(iniciarNivel(partida, 25))
+    expect(intro25).toMatch(/No me busques/)
+    expect(intro25).not.toMatch(/ventana de atrás/)
+    const selecta25 = niveles.find((n) => n.id === 25)!.actores.find((a) => a.sprite === 'selecta')!
+    expect(cumple(selecta25.si, partida)).toBe(false)
+  })
+
+  it('el final del Acto 2 cambia según lo que hiciste', () => {
+    const bueno = jugarCon({ 19: 'vigilar', 20: 'explicar', 23: 'lista', 24: 'vera', 27: 'entregar' })
+    const malo = jugarCon({}, 27, 'malo')
+    const fB = textos(bueno.ultimo)
+    const fM = textos(malo.ultimo)
+    expect(fB).toMatch(/La banda del Bit sigue viva/)
+    expect(fB).toMatch(/TAPA/)
+    expect(fB).toMatch(/grabación del pasillo/)
+    expect(fB).not.toMatch(/el Sombra/)
+    expect(fM).toMatch(/el Sombra/)
+    expect(fM).toMatch(/trituradora/)
+    expect(fM).not.toMatch(/sigue viva/)
+    expect(malo.ultimo.efectos).toContain('apagon')
+    expect(bueno.partida.honor).toBeGreaterThan(malo.partida.honor + 150)
+  })
+})
+
 describe('reglas', () => {
   function enPaso(id: number, eleccion?: string): Partida {
     let p: Partida = { ...nuevaPartida('claro'), completados: niveles.filter((n) => n.id < id).map((n) => n.id) }

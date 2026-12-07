@@ -1,7 +1,7 @@
 // Juega solo: dado el estado, devuelve lo que habría que hacer para resolver el paso actual.
 // Lo usan los tests para recorrer todo el Acto 1 sin intervención humana.
 import type { SqlJsStatic } from 'sql.js'
-import { limiteTransferencia, opcionElegida, pasoActual, rellenar } from '../engine/juego'
+import { limiteTransferencia, motivoBloqueo, opcionElegida, pasoActual, rellenar } from '../engine/juego'
 import type { Partida } from '../engine/juego'
 import { primerValor } from '../engine/validador'
 
@@ -19,7 +19,7 @@ export function resolverPaso(SQL: SqlJsStatic, p: Partida, estrategia: 'bueno' |
     case 'consulta':
       return { tipo: 'notebook', texto: rellenar(paso.solucion, p) }
     case 'eleccion': {
-      const libres = paso.opciones.filter((o) => !o.bloqueada)
+      const libres = paso.opciones.filter((o) => !motivoBloqueo(o, p))
       const puntaje = (o: (typeof libres)[number]) => o.honor ?? o.efecto?.honor ?? 0
       const ordenadas = [...libres].sort((a, b) => puntaje(b) - puntaje(a))
       const elegida = estrategia === 'bueno' ? ordenadas[0] : ordenadas[ordenadas.length - 1]

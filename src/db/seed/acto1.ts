@@ -1,97 +1,12 @@
 // ============================================================
-//  SEED: los datos inventados de Puerto Registro.
-//
-//  "Seed" (semilla) = un script que llena la base siempre con
-//  LOS MISMOS datos. Lo importante para la historia está escrito
-//  a mano (personajes, cuentas, cajas fuertes, eventos) y el resto
-//  de la ciudad se genera con un azar de semilla fija: parece azar
-//  pero sale siempre igual. Así la respuesta de cada nivel no cambia.
-//
-//  Tablas con datos (Acto 1): vecinos, casas, guardias, cuentas,
-//  eventos, cajas_fuertes. Las demás existen pero están vacías
-//  hasta que se construyan los Actos 2 y 3.
+//  SEED DEL ACTO 1: la ciudad de Puerto Registro.
+//  Lo importante para la historia está escrito a mano y el resto
+//  de la ciudad se genera con azar de semilla fija.
+//  Tablas: vecinos, casas, guardias, cuentas, eventos, cajas_fuertes.
 // ============================================================
 
-import type { Database } from 'sql.js'
-
-// ---------- Generador de números al azar con semilla ----------
-
-/** Devuelve una función que da números entre 0 y 1, siempre en el mismo orden. */
-export function crearAzar(semilla: number): () => number {
-  let a = semilla >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-function entero(azar: () => number, min: number, max: number): number {
-  return min + Math.floor(azar() * (max - min + 1))
-}
-
-function elegir<T>(azar: () => number, lista: readonly T[]): T {
-  return lista[Math.floor(azar() * lista.length)]
-}
-
-// ---------- Tipos de las filas ----------
-
-export interface Vecino {
-  id: number
-  nombre: string
-  apellido: string
-  barrio: string
-  ocupacion: string
-  telefono: string
-  estafado: 0 | 1
-}
-
-export interface Casa {
-  id: number
-  direccion: string
-  barrio: string
-  duenio_id: number
-  valor: number
-  tiene_alarma: 0 | 1
-  tiene_perro: 0 | 1
-}
-
-export interface Guardia {
-  id: number
-  nombre: string
-  apellido: string
-  casa_id: number
-  turno: 'mañana' | 'tarde' | 'noche'
-  companeros: number
-  antiguedad: number
-}
-
-export interface Cuenta {
-  id: number
-  vecino_id: number
-  banco: string
-  saldo: number
-  descripcion: string
-}
-
-export interface Evento {
-  id: number
-  nombre: string
-  barrio: string
-  fecha: string
-  hora: number
-  organizador_id: number | null
-}
-
-export interface CajaFuerte {
-  id: number
-  casa_id: number
-  codigo: string | null
-  contenido: string
-  valor: number
-}
+import { crearAzar, elegir, entero } from './azar'
+import type { CajaFuerte, Casa, Cuenta, Evento, Guardia, Vecino } from './tipos'
 
 // ---------- Personajes con id fijo (los niveles dependen de esto) ----------
 
@@ -358,38 +273,4 @@ export function generarCajasFuertes(): CajaFuerte[] {
     { id: 13, casa_id: 60, codigo: '8846', contenido: 'Colección de monedas', valor: 220_000 },
     { id: 14, casa_id: 9, codigo: '1999', contenido: 'Lingotes', valor: 6_600_000 },
   ]
-}
-
-// ---------- Carga en la base ----------
-
-function insertar(db: Database, tabla: string, filas: ReadonlyArray<object>): void {
-  if (filas.length === 0) return
-  const columnas = Object.keys(filas[0])
-  const sql = `INSERT INTO ${tabla} (${columnas.join(', ')}) VALUES (${columnas.map(() => '?').join(', ')})`
-  const sentencia = db.prepare(sql)
-  try {
-    for (const fila of filas) {
-      sentencia.run(columnas.map((c) => (fila as Record<string, string | number | null>)[c]))
-    }
-  } finally {
-    sentencia.free()
-  }
-}
-
-/** Llena las tablas del Acto 1 en una base que ya tiene las tablas creadas. */
-export function cargarDatos(db: Database): void {
-  const vecinos = generarVecinos()
-  db.run('BEGIN')
-  try {
-    insertar(db, 'vecinos', vecinos)
-    insertar(db, 'casas', generarCasas(vecinos))
-    insertar(db, 'guardias', generarGuardias())
-    insertar(db, 'cuentas', generarCuentas(vecinos))
-    insertar(db, 'eventos', generarEventos())
-    insertar(db, 'cajas_fuertes', generarCajasFuertes())
-    db.run('COMMIT')
-  } catch (error) {
-    db.run('ROLLBACK')
-    throw error
-  }
 }

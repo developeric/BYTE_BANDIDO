@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { DEVELOPERIC_LLEGA_MS, DEVELOPERIC_SE_VA_MS, useJuego } from '../store'
 import type { EstadoDevelperic } from '../store'
 import type { Imagenes } from '../graficos'
-import { buscarNivel, nivelTerminado } from '../engine/juego'
+import { buscarNivel, cumple, nivelTerminado } from '../engine/juego'
 import { ANIM_SKITCH, dibujarCuadro, FONDOS_CON_LLUVIA, hojaSkitch } from '../graficos'
 import { Hud } from './Hud'
 import { Dialogo } from './Dialogo'
@@ -11,6 +11,8 @@ import { Resumen } from './Resumen'
 import { Pizarra } from './Pizarra'
 
 const X_SKITCH = 140
+/** Cuánto dura la escena a oscuras cuando algo pasa fuera de cámara. */
+const APAGON_MS = 3400
 const Y_PISO = 120 // y del sprite (16x24) para que pise la vereda en y=144
 
 // ---------------- Developeric y su moto ----------------
@@ -76,8 +78,9 @@ export function Escena() {
         ctx.clearRect(0, 0, 320, 180)
         ctx.drawImage(imgs.fondos[nivel.fondo], 0, 0)
 
-        // Personajes secundarios (respiran: 2 cuadros)
+        // Personajes secundarios (respiran: 2 cuadros). Algunos solo están según tus decisiones.
         for (const a of nivel.actores) {
+          if (!cumple(a.si, partida)) continue
           const hoja = imgs.npc[a.sprite]
           const cuadro = Math.floor(t / 500) % 2
           if (a.sprite === 'bit') {
@@ -110,6 +113,15 @@ export function Escena() {
         // Lluvia en exteriores
         if (FONDOS_CON_LLUVIA.includes(nivel.fondo)) {
           ctx.drawImage(imgs.lluvia, (Math.floor(t / 80) % 3) * 320, 0, 320, 180, 0, 0, 320, 180)
+        }
+
+        // Fuera de cámara: la escena se funde a negro, se queda así y vuelve de a poco
+        const apagonEn = useJuego.getState().apagonEn
+        const dA = t - apagonEn
+        if (apagonEn > 0 && dA >= 0 && dA < APAGON_MS) {
+          const opacidad = dA < 400 ? dA / 400 : dA > APAGON_MS - 700 ? (APAGON_MS - dA) / 700 : 1
+          ctx.fillStyle = `rgba(0, 0, 0, ${Math.floor(opacidad * 6) / 6})`
+          ctx.fillRect(0, 0, 320, 180)
         }
 
         // Bordes rojos cuando la sospecha es alta

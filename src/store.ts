@@ -66,6 +66,8 @@ interface Estado {
   animacion: { tipo: AnimSkitch; hasta: number } | null
   /** Momento en que Skitch fue atrapado (para la escena del patrullero). */
   atrapadoEn: number
+  /** Momento en que algo pasó fuera de cámara (la escena se pone negra). */
+  apagonEn: number
   /** Developeric en escena (trae las pistas en su moto). */
   developeric: EstadoDevelperic | null
 
@@ -145,7 +147,11 @@ export const useJuego = create<Estado>((set, get) => {
     terminal = [...terminal, ...r.salida].slice(-MAX_LINEAS_TERMINAL)
 
     let animacion = e.animacion
-    if (r.efectos.includes('atrapado')) {
+    if (r.efectos.includes('apagon')) {
+      // Fuera de cámara: nada de festejos, solo oscuridad y un golpe sordo.
+      animacion = null
+      sonido.apagon()
+    } else if (r.efectos.includes('atrapado')) {
       animacion = { tipo: 'atrapado', hasta: ahora + 3000 }
       sonido.sirena()
     } else if (r.efectos.includes('error')) {
@@ -193,6 +199,7 @@ export const useJuego = create<Estado>((set, get) => {
       resumen: r.resumen ?? e.resumen,
       animacion,
       atrapadoEn: r.efectos.includes('atrapado') ? ahora : e.atrapadoEn,
+      apagonEn: r.efectos.includes('apagon') ? ahora : e.apagonEn,
       avisoObjetivos: hayEleccion && app !== 'objetivos',
       app,
     })
@@ -216,6 +223,7 @@ export const useJuego = create<Estado>((set, get) => {
     avisoObjetivos: false,
     animacion: null,
     atrapadoEn: 0,
+    apagonEn: 0,
     developeric: null,
 
     listo: (SQL, imgs) => {
@@ -249,7 +257,7 @@ export const useJuego = create<Estado>((set, get) => {
       const p = get().partida
       if (!p) return
       limpiarTemporizadores()
-      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, animacion: null, developeric: null })
+      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, animacion: null, developeric: null, atrapadoEn: 0, apagonEn: 0 })
       aplicar(iniciarNivel(p, id))
     },
     notebook: (texto) => {

@@ -1,17 +1,8 @@
-// ============================================================
-//  LIBRETA SQL: el diccionario que se completa al ganar golpes.
-//  La clave de cada entrada es el `concepto` del nivel.
-// ============================================================
+// Libreta: los conceptos que se aprenden en el Acto 1.
 
-export interface EntradaLibreta {
-  titulo: string
-  queHace: string
-  analogia: string
-  ejemplo: string
-  errorComun: string
-}
+import type { EntradaLibreta } from './tipos'
 
-export const LIBRETA: Record<string, EntradaLibreta> = {
+export const LIBRETA_ACTO_1: Record<string, EntradaLibreta> = {
   'Tablas, filas y columnas': {
     titulo: 'Tablas, filas y columnas',
     queHace: 'Una base de datos guarda la información en TABLAS. Cada COLUMNA es un tipo de dato (va de arriba hacia abajo) y cada FILA es un registro completo (va de izquierda a derecha). Donde se cruzan hay una CELDA.',

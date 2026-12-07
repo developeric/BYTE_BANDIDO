@@ -13,23 +13,44 @@
 export type Personaje =
   | 'skitch' | 'selecta' | 'bit' | 'prestado' | 'coimas' | 'marga' | 'rosa' | 'tito'
   | 'vera' | 'indice' | 'guardia' | 'developeric' | 'narrador'
+  | 'gato' | 'codicia' | 'lalo' | 'mamba'
+
+/**
+ * Una condición sobre lo que el jugador hizo antes (para que las decisiones
+ * tengan consecuencias): qué eligió en otro golpe o cuánto honor tiene.
+ */
+export type Condicion =
+  | { eligio: { nivel: number; opcion: string | string[] } }
+  | { honorMin: number }
+  | { honorMax: number }
+  | { todas: Condicion[] }
+  | { alguna: Condicion[] }
+  | { no: Condicion }
 
 export interface LineaDialogo {
   personaje: Personaje
   texto: string
+  /** La línea solo aparece si se cumple la condición. */
+  si?: Condicion
 }
 
 /** Escenarios dibujados (archivos en public/graficos/fondos). */
-export type Fondo = 'callejon_municipalidad' | 'barrio_las_moras' | 'guarida_selecta' | 'centro_banco' | 'mansion_prestado'
+export type Fondo =
+  | 'callejon_municipalidad' | 'barrio_las_moras' | 'guarida_selecta' | 'centro_banco' | 'mansion_prestado'
+  | 'puerto_muelle' | 'torre_codicia' | 'comisaria'
 
 /** Personajes que aparecen dibujados en la escena (además de Skitch). */
-export type SpriteActor = 'selecta' | 'bit' | 'prestado' | 'concejal' | 'cocinera' | 'vecina' | 'vecino' | 'vera' | 'guardia' | 'indice'
+export type SpriteActor =
+  | 'selecta' | 'bit' | 'prestado' | 'concejal' | 'cocinera' | 'vecina' | 'vecino' | 'vera' | 'guardia' | 'indice'
+  | 'gato' | 'codicia' | 'lalo' | 'mamba'
 
 export interface Actor {
   sprite: SpriteActor
   x: number
   /** true = mira a la izquierda. */
   espejo?: boolean
+  /** Solo aparece si se cumple la condición (por ejemplo, si no se fue de la banda). */
+  si?: Condicion
 }
 
 interface PasoBase {
@@ -69,6 +90,10 @@ export interface Opcion {
   etiqueta: 'necesita' | 'sobra' | 'dilema'
   /** Si tiene texto, la opción se ve pero no se puede elegir. */
   bloqueada?: string
+  /** Solo se puede elegir si se cumple la condición; si no, se ve bloqueada con este texto. */
+  requiere?: { si: Condicion; texto: string }
+  /** Pasa fuera de cámara: la pantalla se pone negra unos segundos. */
+  apagon?: boolean
   /** Variables para los pasos siguientes: {nombre}, {vecino_id}… */
   vars?: Record<string, string | number>
   /** Honor que suma o resta al robarle (pasos de transferencia). */
@@ -150,4 +175,6 @@ export interface Nivel {
   /** Monedas fijas al terminar el nivel (además de lo robado). */
   botin: number
   escenaFinal: LineaDialogo[]
+  /** Al terminar el golpe, la policía atrapa a Skitch (es parte de la historia: no hay multa). */
+  trampa?: boolean
 }

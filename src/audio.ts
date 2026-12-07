@@ -92,6 +92,10 @@ const VOCES: Record<Personaje, { frecuencia: number; tipo: OscillatorType; varia
   guardia: { frecuencia: 200, tipo: 'triangle', variacion: 20 },
   developeric: { frecuencia: 470, tipo: 'square', variacion: 90 },
   narrador: { frecuencia: 900, tipo: 'sine', variacion: 0 },
+  gato: { frecuencia: 560, tipo: 'sawtooth', variacion: 120 },
+  codicia: { frecuencia: 180, tipo: 'sawtooth', variacion: 20 },
+  lalo: { frecuencia: 280, tipo: 'triangle', variacion: 35 },
+  mamba: { frecuencia: 330, tipo: 'square', variacion: 15 },
 }
 
 export const sonido = {
@@ -150,6 +154,11 @@ export const sonido = {
   desarmarCodigo: () => {
     for (let i = 0; i < 22; i++) nota(700 + ((i * 263) % 900), i * 0.055, 0.025, 'square', 0.014)
     barrido(600, 90, 0.1, 1.2, 'triangle', 0.025)
+  },
+  /** Algo pasa fuera de cámara: un golpe sordo en la oscuridad. */
+  apagon: () => {
+    barrido(220, 40, 0.35, 0.5, 'sawtooth', 0.05)
+    nota(55, 0.4, 0.6, 'triangle', 0.08)
   },
   /** Developeric tecleando en su notebook. */
   tecleo: () => {

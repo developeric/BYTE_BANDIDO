@@ -2,7 +2,7 @@ import { useJuego } from '../store'
 import { formatoPlata, porcentajeBarrio, siguienteNivel } from '../engine/juego'
 import { tituloHonor } from '../engine/honor'
 
-/** Cartel de "golpe completado" (y fin del Acto 1 en el nivel 13). */
+/** Cartel de "golpe completado" (y de fin de acto en los golpes 13 y 27). */
 export function Resumen() {
   const resumen = useJuego((s) => s.resumen)
   const hayDialogo = useJuego((s) => s.dialogo.length > 0)
@@ -14,13 +14,15 @@ export function Resumen() {
 
   const sig = siguienteNivel(partida)
   const honor = tituloHonor(partida.honor)
-  const finDeActo = resumen.nivel === 13 && sig === null
+  // Último golpe de cada acto
+  const finDeActo = resumen.nivel === 13 ? 1 : resumen.nivel === 27 ? 2 : null
 
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-noche/70 p-3" data-prueba="resumen">
       <div className="w-full max-w-md border-[3px] border-white bg-panel p-4 font-pixel text-[10px] leading-[1.8] shadow-[0_0_0_3px_#0e0a1c]">
-        <h2 className="mb-3 text-center text-[13px] text-oro">{finDeActo ? 'FIN DEL ACTO 1' : '¡GOLPE COMPLETADO!'}</h2>
+        <h2 className="mb-3 text-center text-[13px] text-oro">{finDeActo ? `FIN DEL ACTO ${finDeActo}` : resumen.trampa ? '¡ERA UNA TRAMPA!' : '¡GOLPE COMPLETADO!'}</h2>
         <p className="mb-2 text-center text-gris">{resumen.titulo}</p>
+        {resumen.trampa && <p className="mb-2 text-rojo">Mamba te estaba esperando. Lo que averiguaste sirve igual… si salís de la comisaría.</p>}
         {resumen.rejugando ? (
           <p className="mb-2">Golpe repetido: no suma plata ni honor.</p>
         ) : (
@@ -34,7 +36,8 @@ export function Resumen() {
           <li>Barrio: {porcentajeBarrio(partida)}%</li>
           <li className={honor.lado === 'bueno' ? 'text-oro' : honor.lado === 'malo' ? 'text-rojo' : ''}>Honor: {honor.titulo}</li>
         </ul>
-        {finDeActo && <p className="mb-4 text-celeste">Los Actos 2 y 3 llegan pronto. Podés repetir cualquier golpe desde el mapa.</p>}
+        {finDeActo === 1 && <p className="mb-4 text-celeste">Se viene el Acto 2: La banda del Bit. Desde ahora, tus decisiones cambian la historia.</p>}
+        {finDeActo === 2 && sig === null && <p className="mb-4 text-celeste">El Acto 3 llega pronto. Podés repetir cualquier golpe desde el mapa.</p>}
         <div className="flex flex-wrap justify-center gap-3">
           {sig !== null && (
             <button type="button" className="boton-pixel boton-oro" onClick={() => jugar(sig)} data-prueba="siguiente">
