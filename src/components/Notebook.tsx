@@ -5,13 +5,14 @@ import { objetivoActual, pasoActual } from '../engine/juego'
 import type { LineaTerminal } from '../engine/juego'
 import { sonido } from '../audio'
 
-const MAX_FILAS = 60
+/** Más filas que esto se cortan (el producto cartesiano del Golpe 21 da 2.000). */
+const MAX_FILAS = 300
 
 function Linea({ l }: { l: LineaTerminal }) {
   switch (l.tipo) {
     case 'entrada':
       return (
-        <p className="whitespace-pre-wrap break-words text-white">
+        <p className="whitespace-pre-wrap break-words text-white" data-entrada>
           <span className="text-terminal">skitch@registro:~$ </span>
           {l.texto}
         </p>
@@ -28,9 +29,9 @@ function Linea({ l }: { l: LineaTerminal }) {
         <div className="my-1">
           <p className="text-gris">
             {filas.length} {filas.length === 1 ? 'fila' : 'filas'}
-            {filas.length > MAX_FILAS ? ` (se muestran ${MAX_FILAS})` : ''}
           </p>
-          <div className="scroll-pixel max-h-56 overflow-auto border border-terminal/40">
+          {/* Sin alto máximo: la tabla entera se ve bajando con la ruedita en la terminal */}
+          <div className="scroll-pixel overflow-x-auto border border-terminal/40">
             <table className="border-collapse text-[length:calc(11px*var(--letra))]">
               <thead className="sticky top-0 bg-noche2">
                 <tr>
@@ -54,6 +55,11 @@ function Linea({ l }: { l: LineaTerminal }) {
               </tbody>
             </table>
           </div>
+          {filas.length > MAX_FILAS && (
+            <p className="text-oro">
+              Se muestran las primeras {MAX_FILAS} de {filas.length} filas. Usá WHERE o LIMIT para achicar el resultado.
+            </p>
+          )}
         </div>
       )
     }
@@ -74,9 +80,14 @@ export function Notebook() {
   const entradaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    // Baja el scroll de la terminal (sin mover el resto de la página).
+    // Lleva el último comando arriba de todo de la terminal: así se ve el principio del
+    // resultado (con los nombres de las columnas) y el resto se baja con la ruedita.
+    // Solo mueve la terminal, no el resto de la página.
     const el = salidaRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (!el) return
+    const entradas = el.querySelectorAll<HTMLElement>('[data-entrada]')
+    const ultima = entradas[entradas.length - 1]
+    el.scrollTop = ultima ? ultima.offsetTop - 8 : el.scrollHeight
   }, [terminal])
 
   if (!partida) return null
@@ -140,7 +151,7 @@ export function Notebook() {
       <div className="border-b border-terminal/30 bg-noche2 px-3 py-2 font-pixel text-[length:calc(9px*var(--letra))] leading-[1.7] text-oro" data-prueba="objetivo">
         OBJETIVO: <span className="text-white">{objetivoActual(partida)}</span>
       </div>
-      <div ref={salidaRef} className="scroll-pixel h-72 overflow-y-auto px-3 py-2 font-mono text-[length:calc(12px*var(--letra))] leading-relaxed" onClick={() => entradaRef.current?.focus()} data-prueba="salida">
+      <div ref={salidaRef} className="scroll-pixel relative h-96 overflow-y-auto px-3 py-2 font-mono text-[length:calc(12px*var(--letra))] leading-relaxed" onClick={() => entradaRef.current?.focus()} data-prueba="salida">
         {terminal.map((l, i) => (
           <Linea key={i} l={l} />
         ))}
