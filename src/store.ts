@@ -9,6 +9,7 @@ import { create } from 'zustand'
 import type { SqlJsStatic } from 'sql.js'
 import type { LineaDialogo } from './levels'
 import {
+  responderPregunta,
   comprarArticulo,
   comprarBuzo,
   comprarPista,
@@ -31,6 +32,16 @@ export type AppCelular = 'inicio' | 'mensajes' | 'objetivos' | 'banco' | 'tienda
 
 const MAX_LINEAS_TERMINAL = 200
 
+/** Lo que tarda Developeric en llegar en willy, bajarse y abrir la notebook. */
+export const DEVELOPERIC_LLEGA_MS = 2800
+/** Lo que tarda en subirse a la moto e irse. */
+export const DEVELOPERIC_SE_VA_MS = 1700
+
+export interface EstadoDevelperic {
+  fase: 'llega' | 'habla' | 'se_va'
+  desde: number
+}
+
 interface Estado {
   SQL: SqlJsStatic | null
   imgs: Imagenes | null
@@ -52,6 +63,8 @@ interface Estado {
   animacion: { tipo: AnimSkitch; hasta: number } | null
   /** Momento en que Skitch fue atrapado (para la escena del patrullero). */
   atrapadoEn: number
+  /** Developeric en escena (trae las pistas en su moto). */
+  developeric: EstadoDevelperic | null
 
   listo: (SQL: SqlJsStatic, imgs: Imagenes) => void
   fallo: (mensaje: string) => void
@@ -63,6 +76,7 @@ interface Estado {
   notebook: (texto: string) => void
   elegir: (opcionId: string) => void
   codigo: (codigo: string) => void
+  responder: (indice: number) => void
   pista: () => void
   comprar: (a: ArticuloTienda) => void
   buzo: (b: Buzo) => void
@@ -70,6 +84,15 @@ interface Estado {
   alternarSonido: () => void
   avanzarDialogo: () => void
   cerrarResumen: () => void
+}
+
+let temporizadores: number[] = []
+function limpiarTemporizadores(): void {
+  temporizadores.forEach((t) => window.clearTimeout(t))
+  temporizadores = []
+}
+function despues(ms: number, fn: () => void): void {
+  temporizadores.push(window.setTimeout(fn, ms))
 }
 
 function persistir(ranura: Ranura | null, p: Partida | null): void {
@@ -107,14 +130,34 @@ export const useJuego = create<Estado>((set, get) => {
       sonido.moneda()
     }
 
+    // La pista la trae Developeric: su diálogo aparece cuando ya llegó y abrió la notebook.
+    let dialogoAhora = r.dialogo
+    if (r.efectos.includes('pista')) {
+      dialogoAhora = []
+      const lineas = r.dialogo
+      const pista = r.pista
+      sonido.motoLlega()
+      despues(DEVELOPERIC_LLEGA_MS - 400, () => sonido.tecleo())
+      despues(DEVELOPERIC_LLEGA_MS, () => {
+        const ahoraE = get()
+        set({
+          developeric: { fase: 'habla', desde: performance.now() },
+          dialogo: [...ahoraE.dialogo, ...lineas],
+          mensajes: [...ahoraE.mensajes, ...lineas].slice(-150),
+          terminal: pista ? [...ahoraE.terminal, { tipo: 'texto' as const, texto: `PISTA ${pista.numero}: ${pista.texto}` }].slice(-MAX_LINEAS_TERMINAL) : ahoraE.terminal,
+        })
+      })
+    }
+
     const paso = pasoActual(r.partida)
     const hayEleccion = paso?.tipo === 'eleccion'
     const app: AppCelular = hayEleccion && r.efectos.includes('paso') ? 'objetivos' : e.app
     set({
       partida: r.partida,
       terminal,
-      dialogo: [...e.dialogo, ...r.dialogo],
-      mensajes: [...e.mensajes, ...r.dialogo].slice(-150),
+      dialogo: [...e.dialogo, ...dialogoAhora],
+      mensajes: [...e.mensajes, ...dialogoAhora].slice(-150),
+      developeric: r.efectos.includes('pista') ? { fase: 'llega', desde: ahora } : e.developeric,
       resumen: r.resumen ?? e.resumen,
       animacion,
       atrapadoEn: r.efectos.includes('atrapado') ? ahora : e.atrapadoEn,
@@ -139,12 +182,14 @@ export const useJuego = create<Estado>((set, get) => {
     avisoObjetivos: false,
     animacion: null,
     atrapadoEn: 0,
+    developeric: null,
 
     listo: (SQL, imgs) => set({ SQL, imgs, pantalla: 'titulo' }),
     fallo: (mensaje) => set({ errorCarga: mensaje }),
     irA: (pantalla) => {
       sonido.clic()
-      set({ pantalla })
+      limpiarTemporizadores()
+      set({ pantalla, developeric: null })
     },
     abrirApp: (app) => {
       sonido.clic()
@@ -156,7 +201,7 @@ export const useJuego = create<Estado>((set, get) => {
       activarSonido(p.sonido)
       set({ ranura, partida: p, mensajes: [], terminal: [], dialogo: [], resumen: null })
       persistir(ranura, p)
-      get().jugarNivel(1)
+      get().jugarNivel(p.nivel)
     },
     continuarPartida: (ranura, p) => {
       activarSonido(p.sonido)
@@ -165,7 +210,8 @@ export const useJuego = create<Estado>((set, get) => {
     jugarNivel: (id) => {
       const p = get().partida
       if (!p) return
-      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, animacion: null })
+      limpiarTemporizadores()
+      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, animacion: null, developeric: null })
       aplicar(iniciarNivel(p, id))
     },
     notebook: (texto) => {
@@ -184,9 +230,14 @@ export const useJuego = create<Estado>((set, get) => {
       aplicar(ingresarCodigo(SQL, partida, codigo))
     },
     pista: () => {
+      const { partida, developeric } = get()
+      if (!partida || developeric) return
+      aplicar(comprarPista(partida))
+    },
+    responder: (indice) => {
       const { partida } = get()
       if (!partida) return
-      aplicar(comprarPista(partida))
+      aplicar(responderPregunta(partida, indice))
     },
     comprar: (a) => {
       const { partida } = get()
@@ -214,10 +265,18 @@ export const useJuego = create<Estado>((set, get) => {
       persistir(ranura, p)
     },
     avanzarDialogo: () => {
-      const d = get().dialogo
-      if (d.length === 0) return
+      const { dialogo, developeric } = get()
+      if (dialogo.length === 0) return
       sonido.dialogo()
-      set({ dialogo: d.slice(1) })
+      const resto = dialogo.slice(1)
+      // Cuando Developeric termina de hablar, se sube a la moto y se va.
+      if (developeric?.fase === 'habla' && !resto.some((l) => l.personaje === 'developeric')) {
+        set({ dialogo: resto, developeric: { fase: 'se_va', desde: performance.now() } })
+        sonido.motoSeVa()
+        despues(DEVELOPERIC_SE_VA_MS, () => set({ developeric: null }))
+        return
+      }
+      set({ dialogo: resto })
     },
     cerrarResumen: () => set({ resumen: null }),
   }

@@ -42,6 +42,15 @@ PALETA = {
     't': (122, 76, 46),
     'o': (168, 78, 24),     # naranja oscuro
     'X': (8, 6, 16),        # negro puro (sombras de fondo)
+    'Q': (150, 36, 44),     # reflejos rojos del pelo (Developeric)
+    'q': (46, 24, 28),      # pelo oscuro
+    'a': (206, 150, 108),   # piel de Developeric
+    'r': (160, 108, 76),
+    'I': (40, 40, 50),      # rompevientos negro
+    'i': (24, 24, 32),      # costuras del rompevientos / pantalón
+    'M': (198, 232, 64),    # franjas verde lima de la moto
+    'm': (130, 160, 40),
+    'w': (196, 198, 210),   # cromado
 }
 
 # Tonos de piel del creador de personaje: (piel, sombra, pelo)

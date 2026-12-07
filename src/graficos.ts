@@ -12,7 +12,7 @@ const BASE = `${import.meta.env.BASE_URL}graficos/`
 
 export const FONDOS: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'guarida_selecta', 'centro_banco', 'mansion_prestado']
 const SPRITES_NPC: SpriteActor[] = ['selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice']
-const RETRATOS = ['skitch_claro', 'skitch_oscuro', 'selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'codicia'] as const
+const RETRATOS = ['skitch_claro', 'skitch_oscuro', 'developeric', 'selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'codicia'] as const
 const ICONOS = ['moneda_chica', 'sirena', 'honor_aureola', 'honor_cuernos', 'app_mensajes', 'app_objetivos', 'app_banco', 'app_ajustes', 'tienda', 'libreta', 'pista', 'celular'] as const
 
 /** Filas de la hoja de Skitch (ver graficos/sprites.json). */
@@ -33,6 +33,11 @@ export interface Imagenes {
   npc: Record<SpriteActor, HTMLImageElement>
   patrullero: HTMLImageElement
   lluvia: HTMLImageElement
+  /** Developeric parado (fila 0: quieto, fila 1: con la notebook), 16x24. */
+  developeric: HTMLImageElement
+  /** Developeric en su moto (fila 0: andar, fila 1: willy), 56x48. */
+  developericMoto: HTMLImageElement
+  motoEstacionada: HTMLImageElement
 }
 
 function cargarImagen(url: string): Promise<HTMLImageElement> {
@@ -47,11 +52,14 @@ function cargarImagen(url: string): Promise<HTMLImageElement> {
 export async function cargarImagenes(): Promise<Imagenes> {
   const fondos = await Promise.all([...FONDOS, 'pantalla_titulo' as const].map(async (f) => [f, await cargarImagen(`${BASE}fondos/${f}.png`)] as const))
   const npc = await Promise.all(SPRITES_NPC.map(async (s) => [s, await cargarImagen(`${BASE}personajes/${s}.png`)] as const))
-  const [claro, oscuro, patrullero, lluvia] = await Promise.all([
+  const [claro, oscuro, patrullero, lluvia, developeric, developericMoto, motoEstacionada] = await Promise.all([
     cargarImagen(`${BASE}personajes/skitch_claro.png`),
     cargarImagen(`${BASE}personajes/skitch_oscuro.png`),
     cargarImagen(`${BASE}objetos/patrullero.png`),
     cargarImagen(`${BASE}fondos/lluvia.png`),
+    cargarImagen(`${BASE}personajes/developeric.png`),
+    cargarImagen(`${BASE}personajes/developeric_moto.png`),
+    cargarImagen(`${BASE}objetos/moto_estacionada.png`),
   ])
   // Pre-carga de imágenes que se usan como <img> (retratos, íconos).
   await Promise.all([...RETRATOS.map((r) => cargarImagen(urlRetrato(r))), ...ICONOS.map((i) => cargarImagen(urlIcono(i)))])
@@ -61,6 +69,9 @@ export async function cargarImagenes(): Promise<Imagenes> {
     npc: Object.fromEntries(npc) as Imagenes['npc'],
     patrullero,
     lluvia,
+    developeric,
+    developericMoto,
+    motoEstacionada,
   }
 }
 
@@ -101,6 +112,7 @@ export const NOMBRES: Record<Personaje, string> = {
   vera: 'Vera Verdad',
   indice: 'Comisario Índice',
   guardia: 'Guardia',
+  developeric: 'Developeric',
   narrador: '',
 }
 

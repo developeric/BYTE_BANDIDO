@@ -91,7 +91,7 @@ export type LineaTerminal =
   | { tipo: 'error'; texto: string }
   | { tipo: 'tabla'; resultado: ResultadoConsulta }
 
-export type Efecto = 'acierto' | 'error' | 'atrapado' | 'dinero' | 'paso' | 'nivel' | 'limpiar' | 'teclado'
+export type Efecto = 'acierto' | 'error' | 'atrapado' | 'dinero' | 'paso' | 'nivel' | 'limpiar' | 'teclado' | 'pista'
 
 export interface ResumenNivel {
   nivel: number
@@ -108,6 +108,8 @@ export interface Resultado {
   dialogo: LineaDialogo[]
   efectos: Efecto[]
   resumen?: ResumenNivel
+  /** Pista recién comprada (la trae Developeric). */
+  pista?: { numero: number; texto: string }
 }
 
 // ---------------- Creación y consultas sobre la partida ----------------
@@ -118,7 +120,7 @@ export function nuevaPartida(tono: TonoPiel): Partida {
     tono,
     buzo: 'violeta',
     buzosComprados: ['violeta'],
-    nivel: 1,
+    nivel: 0,
     paso: 0,
     completados: [],
     botin: 0,
@@ -171,10 +173,13 @@ export function rellenar(texto: string, p: Partida): string {
   return texto.replace(/\{(\w+)\}/g, (todo, clave: string) => (clave in vars ? String(vars[clave]) : todo))
 }
 
-/** Niveles disponibles: los completados y el primero sin completar. */
+/** El Golpe 0 (tutorial) siempre se puede jugar y no bloquea a los demás. */
+export const ID_TUTORIAL = 0
+
+/** Niveles disponibles: el tutorial, los completados y el primer golpe sin completar. */
 export function nivelDesbloqueado(p: Partida, id: number): boolean {
-  if (p.completados.includes(id)) return true
-  const primero = niveles.find((n) => !p.completados.includes(n.id))
+  if (id === ID_TUTORIAL || p.completados.includes(id)) return true
+  const primero = niveles.find((n) => n.id !== ID_TUTORIAL && !p.completados.includes(n.id))
   return primero?.id === id
 }
 
@@ -227,6 +232,8 @@ export function objetivoActual(p: Partida): string {
       return rellenar(paso.objetivo, p)
     case 'eleccion':
       return `${paso.pregunta} Abrí la app Objetivos del celular y elegí.`
+    case 'pregunta':
+      return `${paso.pregunta} Respondé en la pizarra.`
     case 'transferencia': {
       const o = opcionElegida(p)
       const regla =
@@ -240,7 +247,7 @@ export function objetivoActual(p: Partida): string {
 
 export function pistasDisponibles(p: Partida): string[] {
   const paso = pasoActual(p)
-  if (!paso || paso.tipo === 'eleccion') return []
+  if (!paso || paso.tipo === 'eleccion' || paso.tipo === 'pregunta') return []
   return paso.pistas.map((x) => rellenar(x, p))
 }
 
@@ -261,7 +268,7 @@ export function precioTienda(p: Partida, base: number): number {
 // ---------------- Ayudantes internos ----------------
 
 function resultado(partida: Partida, extra: Partial<Omit<Resultado, 'partida'>> = {}): Resultado {
-  return { partida, salida: extra.salida ?? [], dialogo: extra.dialogo ?? [], efectos: extra.efectos ?? [], resumen: extra.resumen }
+  return { partida, salida: extra.salida ?? [], dialogo: extra.dialogo ?? [], efectos: extra.efectos ?? [], resumen: extra.resumen, pista: extra.pista }
 }
 
 /** Suma sospecha (o la perdona con los guantes). Si llega a 100, Skitch es atrapado. */
@@ -572,7 +579,16 @@ export function ingresarCodigo(SQL: SqlJsStatic, p: Partida, codigo: string): Re
   return avanzar(n, r, paso.despues ?? [])
 }
 
-/** Compra la siguiente pista del paso actual. */
+/** Lo primero que dice Developeric al llegar (va cambiando). */
+const SALUDOS_DEVELOPERIC = [
+  '¡Llegó el que sabe! Bajé de la moto solo para esto.',
+  '¿Me llamaste? Vine haciendo willy desde el Puerto.',
+  'Tranqui, Skitch. Abro la notebook y te paso el dato.',
+  'Ahí va el dato, recién salido del horno.',
+  'Te lo explico rápido, que dejé la moto en marcha.',
+]
+
+/** Compra la siguiente pista del paso actual. La trae Developeric en su moto. */
 export function comprarPista(p: Partida): Resultado {
   const r = resultado(p)
   const precio = precioPista(p)
@@ -586,10 +602,34 @@ export function comprarPista(p: Partida): Resultado {
   }
   const clave = `${p.nivel}-${p.paso}`
   const vistas = pistasVistas(p)
-  const n = { ...p, botin: p.botin - precio, pistas: { ...p.pistas, [clave]: vistas + 1 } }
-  r.salida.push({ tipo: 'texto', texto: `PISTA ${vistas + 1}: ${pistasDisponibles(p)[vistas]}` })
-  r.partida = n
+  const texto = pistasDisponibles(p)[vistas]
+  const totalCompradas = Object.values(p.pistas).reduce((a, b) => a + b, 0)
+  r.partida = { ...p, botin: p.botin - precio, pistas: { ...p.pistas, [clave]: vistas + 1 } }
+  r.salida.push({ tipo: 'texto', texto: `Pagaste ${formatoPlata(precio)}. Developeric viene en camino con la pista ${vistas + 1}…` })
+  r.dialogo.push(
+    { personaje: 'developeric', texto: SALUDOS_DEVELOPERIC[totalCompradas % SALUDOS_DEVELOPERIC.length] },
+    { personaje: 'developeric', texto: `Pista ${vistas + 1}: ${texto}` },
+  )
+  r.efectos.push('pista')
+  r.pista = { numero: vistas + 1, texto }
   return r
+}
+
+/** El jugador responde una pregunta de la pizarra (Golpe 0). Equivocarse no suma sospecha. */
+export function responderPregunta(p: Partida, indice: number): Resultado {
+  const r = resultado(p)
+  const paso = pasoActual(p)
+  if (!paso || paso.tipo !== 'pregunta') return r
+  if (indice !== paso.correcta) {
+    r.salida.push({ tipo: 'error', texto: `"${paso.opciones[indice] ?? '?'}" no es correcto. ${paso.explicacionError}` })
+    r.dialogo.push({ personaje: 'selecta', texto: `Casi. ${paso.explicacionError}` })
+    r.efectos.push('error')
+    r.partida = { ...p, erroresPaso: p.erroresPaso + 1, erroresNivel: p.erroresNivel + 1 }
+    return r
+  }
+  r.salida.push({ tipo: 'ok', texto: `¡Correcto! ${paso.opciones[indice]}.` })
+  r.efectos.push('acierto')
+  return avanzar(p, r, paso.despues ?? [])
 }
 
 export type ArticuloTienda = 'mate' | 'guantes'

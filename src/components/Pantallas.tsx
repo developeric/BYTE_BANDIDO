@@ -208,7 +208,7 @@ export function Creador() {
 
 // ------------------------------------------------------------------ Mapa de golpes
 
-const TIPOS: Record<string, string> = { consulta: 'CONSULTA', banco: 'BANCO', caja: 'CAJA FUERTE', dilema: 'DILEMA', jefe: 'JEFE' }
+const TIPOS: Record<string, string> = { tutorial: 'TUTORIAL', consulta: 'CONSULTA', banco: 'BANCO', caja: 'CAJA FUERTE', dilema: 'DILEMA', jefe: 'JEFE' }
 
 export function Mapa() {
   const partida = useJuego((s) => s.partida)
@@ -239,7 +239,7 @@ export function Mapa() {
             >
               <span className="flex justify-between">
                 <span className="text-oro">GOLPE {n.id}</span>
-                <span className={n.tipo === 'banco' || n.tipo === 'dilema' ? 'text-rojo' : n.tipo === 'jefe' ? 'text-oro' : 'text-celeste'}>{TIPOS[n.tipo]}</span>
+                <span className={n.tipo === 'banco' || n.tipo === 'dilema' ? 'text-rojo' : n.tipo === 'jefe' || n.tipo === 'tutorial' ? 'text-oro' : 'text-celeste'}>{TIPOS[n.tipo]}</span>
               </span>
               <span className="block">{n.titulo}</span>
               <span className="block text-gris">

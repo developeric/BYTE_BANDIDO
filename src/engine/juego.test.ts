@@ -20,6 +20,7 @@ import {
   objetivoActual,
   pasoActual,
   precioPista,
+  responderPregunta,
   siguienteNivel,
   SOSPECHA,
 } from './juego'
@@ -37,6 +38,7 @@ beforeAll(async () => {
 function aplicar(p: Partida, a: Accion): Resultado {
   if (a.tipo === 'notebook') return ejecutarNotebook(SQL, p, a.texto)
   if (a.tipo === 'elegir') return elegirOpcion(p, a.opcion)
+  if (a.tipo === 'responder') return responderPregunta(p, a.indice)
   return ingresarCodigo(SQL, p, a.codigo)
 }
 
@@ -64,16 +66,16 @@ function jugarActo(estrategia: 'bueno' | 'malo'): Partida {
 
 // ------------------------------------------------------------------
 describe('datos de los niveles', () => {
-  it('13 niveles, ids 1..13, todos con concepto en la Libreta', () => {
-    expect(niveles.map((n) => n.id)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1))
+  it('Golpe 0 + 13 golpes, ids 0..13, todos con concepto en la Libreta', () => {
+    expect(niveles.map((n) => n.id)).toEqual(Array.from({ length: 14 }, (_, i) => i))
     for (const n of niveles) expect(LIBRETA[n.concepto], n.concepto).toBeDefined()
   })
 
   it('hay variedad: consultas, golpes bancarios, cajas, dilemas y jefe', () => {
     const tipos = new Set(niveles.map((n) => n.tipo))
-    expect(tipos).toEqual(new Set(['consulta', 'banco', 'caja', 'dilema', 'jefe']))
+    expect(tipos).toEqual(new Set(['tutorial', 'consulta', 'banco', 'caja', 'dilema', 'jefe']))
     const pasos = new Set(niveles.flatMap((n) => n.pasos.map((p) => p.tipo)))
-    expect(pasos).toEqual(new Set(['consulta', 'eleccion', 'transferencia', 'codigo']))
+    expect(pasos).toEqual(new Set(['consulta', 'eleccion', 'transferencia', 'codigo', 'pregunta']))
   })
 
   it('las tablas de cada nivel existen y tienen columnas', () => {
@@ -119,7 +121,13 @@ describe('datos de los niveles', () => {
             expect(l, op!.id).not.toBeNull()
             expect(l!.limite).toBeGreaterThan(0)
           }
-          if (paso.tipo !== 'eleccion') expect(paso.pistas).toHaveLength(3)
+          if (paso.tipo === 'pregunta') {
+            expect(paso.correcta).toBeGreaterThanOrEqual(0)
+            expect(paso.correcta).toBeLessThan(paso.opciones.length)
+            expect(new Set(paso.opciones).size).toBe(paso.opciones.length)
+            for (const f of paso.tabla.filas) expect(f).toHaveLength(paso.tabla.columnas.length)
+          }
+          if (paso.tipo !== 'eleccion' && paso.tipo !== 'pregunta') expect(paso.pistas).toHaveLength(3)
         }
       }
     })
@@ -169,7 +177,7 @@ describe('partida completa del Acto 1', () => {
   it('camino MALO: termina con honor negativo, más botín y el barrio vacío', () => {
     const bueno = jugarActo('bueno')
     const malo = jugarActo('malo')
-    expect(malo.completados).toHaveLength(13)
+    expect(malo.completados).toHaveLength(14)
     expect(malo.honor).toBeLessThanOrEqual(-60)
     expect(tituloHonor(malo.honor).lado).toBe('malo')
     expect(malo.botin).toBeGreaterThan(bueno.botin)
@@ -201,8 +209,12 @@ describe('reglas', () => {
     return p
   }
 
-  it('los niveles se desbloquean en orden', () => {
+  it('los niveles se desbloquean en orden; el Golpe 0 siempre está disponible', () => {
     const p = nuevaPartida('claro')
+    expect(p.nivel).toBe(0)
+    expect(nivelDesbloqueado(p, 0)).toBe(true)
+    expect(nivelDesbloqueado({ ...p, completados: [1, 2, 3] }, 0)).toBe(true)
+    expect(nivelDesbloqueado({ ...p, completados: [1, 2, 3] }, 4)).toBe(true)
     expect(nivelDesbloqueado(p, 1)).toBe(true)
     expect(nivelDesbloqueado(p, 2)).toBe(false)
     expect(iniciarNivel(p, 5).salida[0]).toMatchObject({ tipo: 'error' })
@@ -315,6 +327,31 @@ describe('reglas', () => {
     expect(r.partida.honor).toBe(5)
   })
 
+  it('Golpe 0: la pizarra tiene la misma tabla que la base y equivocarse no suma sospecha', () => {
+    const tutorial = niveles.find((n) => n.id === 0)!
+    const paso = tutorial.pasos[0]
+    if (paso.tipo !== 'pregunta') throw new Error('se esperaba una pregunta')
+    const ids = paso.tabla.filas.map((f) => f[0]).join(',')
+    const real = consultaLibre(SQL, `SELECT ${paso.tabla.columnas.join(', ')} FROM vecinos WHERE id IN (${ids}) ORDER BY id`)
+    expect(real.filas).toEqual(paso.tabla.filas)
+    let p = iniciarNivel(nuevaPartida('claro'), 0).partida
+    const mal = responderPregunta(p, (paso.correcta + 1) % paso.opciones.length)
+    expect(mal.partida.sospecha).toBe(0)
+    expect(mal.partida.paso).toBe(0)
+    expect(mal.dialogo[0].personaje).toBe('selecta')
+    p = responderPregunta(p, paso.correcta).partida
+    expect(p.paso).toBe(1)
+  })
+
+  it('las pistas las trae Developeric', () => {
+    const r = comprarPista({ ...enPaso(1), botin: 50_000 })
+    expect(r.efectos).toContain('pista')
+    expect(r.pista).toEqual({ numero: 1, texto: expect.stringMatching(/SELECT/) })
+    expect(r.dialogo.map((l) => l.personaje)).toEqual(['developeric', 'developeric'])
+    expect(r.dialogo[1].texto).toMatch(/^Pista 1:/)
+    expect(precioPista(enPaso(0))).toBeNull()
+  })
+
   it('pistas: se compran en orden, cuestan menos con honor alto y más con honor bajo', () => {
     let p = { ...enPaso(1), botin: 100_000 }
     expect(precioPista(p)).toBe(5_000)
@@ -341,7 +378,7 @@ describe('reglas', () => {
   })
 
   it('repetir un nivel ganado no suma plata ni honor', () => {
-    const p = jugarNivel(nuevaPartida('claro'), 1, 'bueno')
+    const p = jugarNivel(jugarNivel(nuevaPartida('claro'), 0, 'bueno'), 1, 'bueno')
     const p2 = jugarNivel(jugarNivel(jugarNivel(p, 2, 'bueno'), 3, 'bueno'), 4, 'bueno')
     const repetido = jugarNivel(p2, 4, 'malo')
     expect(repetido.botin).toBe(p2.botin)

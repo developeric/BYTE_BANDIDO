@@ -9,6 +9,7 @@ export type Accion =
   | { tipo: 'notebook'; texto: string }
   | { tipo: 'elegir'; opcion: string }
   | { tipo: 'codigo'; codigo: string }
+  | { tipo: 'responder'; indice: number }
 
 /** `estrategia` elige la opción: 'bueno' prefiere robar a quien le sobra; 'malo', a quien necesita. */
 export function resolverPaso(SQL: SqlJsStatic, p: Partida, estrategia: 'bueno' | 'malo'): Accion | null {
@@ -31,5 +32,7 @@ export function resolverPaso(SQL: SqlJsStatic, p: Partida, estrategia: 'bueno' |
     }
     case 'codigo':
       return { tipo: 'codigo', codigo: String(primerValor(SQL, rellenar(paso.consultaCodigo, p))) }
+    case 'pregunta':
+      return { tipo: 'responder', indice: paso.correcta }
   }
 }

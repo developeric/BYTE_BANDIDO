@@ -3,6 +3,8 @@
 //  sin archivos. Ondas cuadradas como las consolas viejas.
 // ============================================================
 
+import type { Personaje } from './levels'
+
 let ctx: AudioContext | null = null
 let activo = true
 
@@ -32,8 +34,56 @@ function nota(frecuencia: number, inicio: number, duracion: number, tipo: Oscill
   osc.stop(t + duracion + 0.02)
 }
 
+/** Un sonido que cambia de tono de forma continua (para el motor de la moto). */
+function barrido(desde: number, hasta: number, inicio: number, duracion: number, tipo: OscillatorType, volumen: number): void {
+  const c = contexto()
+  if (!c) return
+  const osc = c.createOscillator()
+  const gan = c.createGain()
+  osc.type = tipo
+  const t = c.currentTime + inicio
+  osc.frequency.setValueAtTime(desde, t)
+  osc.frequency.linearRampToValueAtTime(hasta, t + duracion)
+  gan.gain.setValueAtTime(0.0001, t)
+  gan.gain.linearRampToValueAtTime(volumen, t + 0.05)
+  gan.gain.setValueAtTime(volumen, t + duracion - 0.1)
+  gan.gain.linearRampToValueAtTime(0.0001, t + duracion)
+  osc.connect(gan).connect(c.destination)
+  osc.start(t)
+  osc.stop(t + duracion + 0.02)
+}
+
+/** "Voz" de cada personaje: el tono y el tipo de onda de sus bips al hablar. */
+const VOCES: Record<Personaje, { frecuencia: number; tipo: OscillatorType; variacion: number }> = {
+  skitch: { frecuencia: 520, tipo: 'square', variacion: 60 },
+  selecta: { frecuencia: 380, tipo: 'triangle', variacion: 40 },
+  bit: { frecuencia: 1300, tipo: 'square', variacion: 250 },
+  prestado: { frecuencia: 260, tipo: 'sawtooth', variacion: 30 },
+  coimas: { frecuencia: 300, tipo: 'sawtooth', variacion: 40 },
+  marga: { frecuencia: 460, tipo: 'triangle', variacion: 50 },
+  rosa: { frecuencia: 430, tipo: 'triangle', variacion: 30 },
+  tito: { frecuencia: 340, tipo: 'square', variacion: 40 },
+  vera: { frecuencia: 600, tipo: 'triangle', variacion: 70 },
+  indice: { frecuencia: 220, tipo: 'square', variacion: 25 },
+  guardia: { frecuencia: 200, tipo: 'triangle', variacion: 20 },
+  developeric: { frecuencia: 470, tipo: 'square', variacion: 90 },
+  narrador: { frecuencia: 900, tipo: 'sine', variacion: 0 },
+}
+
 export const sonido = {
-  tecla: () => nota(1200, 0, 0.02, 'square', 0.015),
+  /** Tecla de la notebook. */
+  tecla: () => nota(1100 + Math.random() * 300, 0, 0.018, 'square', 0.012),
+  borrar: () => nota(700, 0, 0.025, 'square', 0.012),
+  enter: () => {
+    nota(900, 0, 0.03, 'square', 0.02)
+    nota(600, 0.03, 0.04, 'square', 0.02)
+  },
+  /** Un bip de voz por cada letra que aparece en el diálogo. */
+  voz: (quien: Personaje, letra: string) => {
+    const v = VOCES[quien]
+    const desplazamiento = ((letra.toLowerCase().charCodeAt(0) % 7) - 3) * (v.variacion / 3)
+    nota(v.frecuencia + desplazamiento, 0, quien === 'narrador' ? 0.02 : 0.045, v.tipo, quien === 'narrador' ? 0.008 : 0.028)
+  },
   dialogo: () => nota(660, 0, 0.03, 'square', 0.02),
   acierto: () => {
     nota(784, 0, 0.08)
@@ -55,4 +105,19 @@ export const sonido = {
     }
   },
   clic: () => nota(440, 0, 0.03, 'square', 0.03),
+  /** La moto de Developeric llegando: arranca, acelera en el willy y frena. */
+  motoLlega: () => {
+    barrido(70, 110, 0, 0.5, 'sawtooth', 0.035)
+    barrido(110, 190, 0.5, 1.1, 'sawtooth', 0.04)
+    barrido(190, 60, 1.6, 0.7, 'sawtooth', 0.03)
+  },
+  /** La moto yéndose. */
+  motoSeVa: () => {
+    barrido(70, 150, 0.2, 0.5, 'sawtooth', 0.035)
+    barrido(150, 220, 0.7, 0.9, 'sawtooth', 0.04)
+  },
+  /** Developeric tecleando en su notebook. */
+  tecleo: () => {
+    for (let i = 0; i < 6; i++) nota(1000 + ((i * 137) % 400), i * 0.06, 0.018, 'square', 0.012)
+  },
 }

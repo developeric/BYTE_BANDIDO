@@ -6,12 +6,13 @@
 //   - eleccion:      elegir en el celular (a quién robar, qué hacer).
 //   - transferencia: robar con el comando `transferir` en la notebook.
 //   - codigo:        averiguar un código con SQL y escribirlo en el teclado.
+//   - pregunta:      responder mirando una tabla dibujada en la pizarra (Golpe 0).
 // ============================================================
 
 /** Quién habla. Cada uno tiene su retrato. */
 export type Personaje =
   | 'skitch' | 'selecta' | 'bit' | 'prestado' | 'coimas' | 'marga' | 'rosa' | 'tito'
-  | 'vera' | 'indice' | 'guardia' | 'narrador'
+  | 'vera' | 'indice' | 'guardia' | 'developeric' | 'narrador'
 
 export interface LineaDialogo {
   personaje: Personaje
@@ -103,14 +104,41 @@ export interface PasoCodigo extends PasoBase {
   recompensa?: { monto: number; rico: boolean; honor: number }
 }
 
-export type Paso = PasoConsulta | PasoEleccion | PasoTransferencia | PasoCodigo
+/** Una tabla chiquita dibujada en la pizarra (para explicar tablas, filas y columnas). */
+export interface TablaPizarra {
+  nombre: string
+  columnas: string[]
+  filas: (string | number)[][]
+}
+
+/** Qué se marca en amarillo en la pizarra. */
+export type Resaltado =
+  | { tipo: 'ninguno' }
+  | { tipo: 'tabla' }
+  | { tipo: 'columna'; columna: number }
+  | { tipo: 'fila'; fila: number }
+  | { tipo: 'celda'; fila: number; columna: number }
+
+export interface PasoPregunta extends PasoBase {
+  tipo: 'pregunta'
+  tabla: TablaPizarra
+  resaltar: Resaltado
+  pregunta: string
+  opciones: string[]
+  /** Índice de la opción correcta. */
+  correcta: number
+  /** Lo que explica Doña Selecta si se responde mal (no suma sospecha). */
+  explicacionError: string
+}
+
+export type Paso = PasoConsulta | PasoEleccion | PasoTransferencia | PasoCodigo | PasoPregunta
 
 export interface Nivel {
   id: number
   acto: 1 | 2 | 3
   titulo: string
   /** Tipo de golpe, para mostrar en el mapa. */
-  tipo: 'consulta' | 'banco' | 'caja' | 'dilema' | 'jefe'
+  tipo: 'tutorial' | 'consulta' | 'banco' | 'caja' | 'dilema' | 'jefe'
   /** La idea de SQL que enseña (clave de la Libreta). */
   concepto: string
   fondo: Fondo

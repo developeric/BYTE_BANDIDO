@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useJuego } from '../store'
 import { NOMBRES, retratoDe, urlRetrato } from '../graficos'
+import { sonido } from '../audio'
 
 const VELOCIDAD_MS = 22
 
@@ -26,6 +27,13 @@ export function Dialogo() {
     }, VELOCIDAD_MS)
     return () => window.clearInterval(id)
   }, [linea])
+
+  // Cada personaje "habla" con bips de su propio tono (uno cada dos letras que aparecen)
+  useEffect(() => {
+    if (!linea || letras === 0 || letras > linea.texto.length || letras % 2 === 0) return
+    const letra = linea.texto[letras - 1]
+    if (/[\p{L}\p{N}]/u.test(letra)) sonido.voz(linea.personaje, letra)
+  }, [letras, linea])
 
   // Espacio o Enter avanzan, salvo que se esté escribiendo en la notebook o en otro campo.
   useEffect(() => {

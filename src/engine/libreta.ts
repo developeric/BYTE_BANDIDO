@@ -12,6 +12,13 @@ export interface EntradaLibreta {
 }
 
 export const LIBRETA: Record<string, EntradaLibreta> = {
+  'Tablas, filas y columnas': {
+    titulo: 'Tablas, filas y columnas',
+    queHace: 'Una base de datos guarda la información en TABLAS. Cada COLUMNA es un tipo de dato (va de arriba hacia abajo) y cada FILA es un registro completo (va de izquierda a derecha). Donde se cruzan hay una CELDA.',
+    analogia: 'Una planilla de Excel: columnas con nombre arriba y una fila por cada persona.',
+    ejemplo: 'Tabla vecinos → columnas: id, nombre, apellido, barrio. Fila: 2, Pedro, Prestado, Las Moras.',
+    errorComun: 'Confundir fila con columna. Truco: la COLUMNA es como una columna de un edificio, va parada.',
+  },
   'SELECT *': {
     titulo: 'SELECT * FROM',
     queHace: 'Muestra todas las columnas y todas las filas de una tabla.',

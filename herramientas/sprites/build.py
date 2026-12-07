@@ -6,6 +6,7 @@ from PIL import Image
 from pix import PALETA, TONOS, a_imagen, hoja, escalar, cambiar_tono, espejo, grilla
 from skitch import frames_skitch
 from npcs import frames_npcs, frames_bit
+from developeric import frames_developeric, frames_moto, moto_estacionada, CW as MOTO_W, CH as MOTO_H
 from tiles import TILES, FAROL, OBJETOS, ICONOS, MUEBLES
 import fondos
 
@@ -38,7 +39,7 @@ def hoja_por_filas(anims, w, h):
     return img, datos
 
 
-FPS = {'quieto': 2, 'caminar': 8, 'saltar': 1, 'festejar': 4, 'susto': 12, 'atrapado': 4, 'aleteo': 6, 'volar': 8, 'hackear': 3}
+FPS = {'notebook': 3, 'andar': 10, 'willy': 10, 'quieto': 2, 'caminar': 8, 'saltar': 1, 'festejar': 4, 'susto': 12, 'atrapado': 4, 'aleteo': 6, 'volar': 8, 'hackear': 3}
 
 
 def gif(frames_img, ruta_rel, fps, k=6, fondo=(20, 18, 38)):
@@ -83,6 +84,21 @@ guardar(img, 'personajes/bit.png')
 meta['hojas']['bit'] = {'archivo': 'personajes/bit.png', 'cuadro': [16, 16], 'animaciones': d}
 gif([a_imagen(g) for g in frames_bit()['volar']], 'bit_volar.gif', 6)
 
+# ---------------- DEVELOPERIC Y SU MOTO ----------------
+img, d = hoja_por_filas(frames_developeric(), 16, 24)
+for k in d:
+    d[k]['fps'] = FPS[k]
+guardar(img, 'personajes/developeric.png')
+meta['hojas']['developeric'] = {'archivo': 'personajes/developeric.png', 'cuadro': [16, 24], 'animaciones': d}
+img, d = hoja_por_filas({k: v for k, v in frames_moto().items() if k != 'estacionada'}, MOTO_W, MOTO_H)
+for k in d:
+    d[k]['fps'] = FPS[k]
+guardar(img, 'personajes/developeric_moto.png')
+meta['hojas']['developeric_moto'] = {'archivo': 'personajes/developeric_moto.png', 'cuadro': [MOTO_W, MOTO_H], 'animaciones': d,
+                                     'nota': 'Moto con Developeric arriba; las ruedas pisan en la última fila del cuadro.'}
+guardar(moto_estacionada(), 'objetos/moto_estacionada.png')
+gif(frames_moto()['willy'], 'developeric_willy.gif', 10)
+
 # ---------------- RETRATOS (cabeza 16x16 recortada, para los diálogos) ----------------
 def retrato(primer_cuadro, y0):
     img = a_imagen(primer_cuadro).crop((0, y0, 16, y0 + 16))
@@ -103,6 +119,7 @@ for nombre, an in frames_npcs().items():
     y0 = next(i for i, f in enumerate(g) if f.strip('.'))
     retratos[nombre] = retrato(g, max(0, y0 - 1))
 retratos['bit'] = retrato(frames_bit()['quieto'][0], 0)
+retratos['developeric'] = retrato(frames_developeric()['quieto'][0], 1)
 for n, im in retratos.items():
     guardar(im, f'retratos/{n}.png')
 meta['retratos'] = {'tamano': [20, 20], 'archivos': {n: f'retratos/{n}.png' for n in retratos}}

@@ -66,6 +66,7 @@ export function Notebook() {
   const terminal = useJuego((s) => s.terminal)
   const ejecutar = useJuego((s) => s.notebook)
   const pista = useJuego((s) => s.pista)
+  const developeric = useJuego((s) => s.developeric)
   const [texto, setTexto] = useState('')
   const [historial, setHistorial] = useState<string[]>([])
   const [pos, setPos] = useState(-1)
@@ -93,6 +94,7 @@ export function Notebook() {
   function alTeclear(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
+      if (texto.trim()) sonido.enter()
       enviar()
       return
     }
@@ -115,14 +117,23 @@ export function Notebook() {
       }
       return
     }
-    if (e.key.length === 1) sonido.tecla()
+    if (e.key === 'Backspace' || e.key === 'Delete') sonido.borrar()
+    else if (e.key === 'Enter') sonido.tecla()
+    else if (e.key.length === 1) sonido.tecla()
   }
 
   return (
     <section className="flex flex-col border-[3px] border-white bg-[#0b0f0c] shadow-[0_0_0_3px_#0e0a1c]" aria-label="Notebook">
       <header className="flex items-center justify-between gap-2 border-b-[3px] border-white bg-[#3a3c52] px-3 py-1.5 font-pixel text-[9px]">
         <span>REGISTRO CENTRAL · notebook de Skitch</span>
-        <button type="button" onClick={pista} disabled={!paso || paso.tipo === 'eleccion'} className="boton-pixel !px-2 !py-1 !text-[8px]" data-prueba="pedir-pista">
+        <button
+          type="button"
+          onClick={pista}
+          disabled={!paso || paso.tipo === 'eleccion' || paso.tipo === 'pregunta' || developeric !== null}
+          title="Developeric te trae una pista en su moto"
+          className="boton-pixel !px-2 !py-1 !text-[8px]"
+          data-prueba="pedir-pista"
+        >
           Pista
         </button>
       </header>

@@ -284,6 +284,45 @@
           "fps": 8
         }
       }
+    },
+    "developeric": {
+      "archivo": "personajes/developeric.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        },
+        "notebook": {
+          "fila": 1,
+          "cuadros": 2,
+          "fps": 3
+        }
+      }
+    },
+    "developeric_moto": {
+      "archivo": "personajes/developeric_moto.png",
+      "cuadro": [
+        56,
+        48
+      ],
+      "animaciones": {
+        "andar": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 10
+        },
+        "willy": {
+          "fila": 1,
+          "cuadros": 2,
+          "fps": 10
+        }
+      },
+      "nota": "Moto con Developeric arriba; las ruedas pisan en la última fila del cuadro."
     }
   },
   "retratos": {
@@ -305,7 +344,8 @@
       "vecina": "retratos/vecina.png",
       "concejal": "retratos/concejal.png",
       "cocinera": "retratos/cocinera.png",
-      "bit": "retratos/bit.png"
+      "bit": "retratos/bit.png",
+      "developeric": "retratos/developeric.png"
     }
   },
   "tileset": {
