@@ -124,6 +124,23 @@ export function AjustesPantalla() {
               <span className="w-12 text-right text-[10px]">{ajustes.volumen}%</span>
             </div>
           </Fila>
+          <Fila titulo="Volumen de la música" ayuda={ajustes.sonido ? 'Solo la música: los efectos siguen con el volumen general.' : 'Prendé el sonido para escucharla.'}>
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={ajustes.volumenMusica}
+                disabled={!ajustes.sonido}
+                onChange={(e) => cambiar('volumenMusica', Number(e.target.value))}
+                className="volumen-pixel w-44"
+                aria-label="Volumen de la música"
+                data-prueba="ajuste-volumen-musica"
+              />
+              <span className="w-12 text-right text-[10px]">{ajustes.volumenMusica}%</span>
+            </div>
+          </Fila>
           <Fila titulo="Voces de los personajes" ayuda="Los bips de cuando hablan. Los demás sonidos siguen.">
             <Opciones nombre="Voces de los personajes" prueba="ajuste-voces" valor={ajustes.voces} alElegir={(v) => poner('voces', v)} opciones={[{ valor: true, texto: 'Encendidas' }, { valor: false, texto: 'Apagadas' }]} />
           </Fila>

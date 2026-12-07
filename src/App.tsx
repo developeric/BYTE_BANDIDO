@@ -10,15 +10,16 @@ import { Celular } from './components/celular'
 import { Creador, Mapa, Ranuras, Titulo } from './components/pantallas'
 import { Presentacion } from './components/Presentacion'
 import { AjustesPantalla } from './components/AjustesPantalla'
+import { ControlMusica } from './components/ControlMusica'
 
 function Juego() {
   return (
-    <div className="mx-auto flex max-w-[1320px] flex-col gap-5 p-4 lg:flex-row lg:items-start">
+    <div className="mx-auto flex max-w-[1320px] flex-col gap-5 p-4 pt-12 lg:flex-row lg:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-5">
         <Escena />
         <Notebook />
       </div>
-      <div className="flex justify-center lg:sticky lg:top-4">
+      <div className="flex justify-center lg:sticky lg:top-12">
         <Celular />
       </div>
     </div>
@@ -26,6 +27,15 @@ function Juego() {
 }
 
 export default function App() {
+  return (
+    <>
+      <PantallaActual />
+      <ControlMusica />
+    </>
+  )
+}
+
+function PantallaActual() {
   const pantalla = useJuego((s) => s.pantalla)
   const errorCarga = useJuego((s) => s.errorCarga)
 

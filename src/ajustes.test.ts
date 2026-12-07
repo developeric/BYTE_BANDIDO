@@ -17,7 +17,7 @@ describe('ajustes', () => {
   })
   it('guarda y vuelve a leer lo mismo', () => {
     const a = almacen()
-    const nuevos = { sonido: false, volumen: 35, voces: false, velocidadTexto: 'rapida' as const, letraGrande: true, saltarPresentacion: true }
+    const nuevos = { sonido: false, volumen: 35, volumenMusica: 20, musica: false, voces: false, velocidadTexto: 'rapida' as const, letraGrande: true, saltarPresentacion: true }
     guardarAjustes(a, nuevos)
     expect(leerAjustes(a)).toEqual(nuevos)
   })

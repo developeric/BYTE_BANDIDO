@@ -27,6 +27,7 @@ import type { Ranura } from './engine/guardado'
 import { niveles } from './levels'
 import { AJUSTES_INICIALES, guardarAjustes, leerAjustes } from './ajustes'
 import type { Ajustes } from './ajustes'
+import { useMusica } from './musica'
 import type { Imagenes, AnimSkitch } from './graficos'
 import { activarSonido, activarVoces, ponerVolumen, sonido } from './audio'
 
@@ -114,6 +115,7 @@ function aplicarAjustes(a: Ajustes): void {
   activarSonido(a.sonido)
   ponerVolumen(a.volumen)
   activarVoces(a.voces)
+  useMusica.getState().volumen(a.sonido, a.volumen, a.volumenMusica)
   if (typeof document !== 'undefined') document.documentElement.classList.toggle('letra-grande', a.letraGrande)
 }
 
@@ -229,6 +231,7 @@ export const useJuego = create<Estado>((set, get) => {
     listo: (SQL, imgs) => {
       const ajustes = leerDelNavegador()
       aplicarAjustes(ajustes)
+      useMusica.getState().preferencia(ajustes.musica)
       set({ SQL, imgs, ajustes, pantalla: ajustes.saltarPresentacion ? 'titulo' : 'presentacion' })
     },
     fallo: (mensaje) => set({ errorCarga: mensaje }),

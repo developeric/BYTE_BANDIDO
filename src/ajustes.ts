@@ -11,6 +11,10 @@ export interface Ajustes {
   sonido: boolean
   /** Volumen general, de 0 a 100. */
   volumen: number
+  /** Volumen de la música (aparte de los efectos), de 0 a 100. */
+  volumenMusica: number
+  /** La música está sonando (el botón de play/pausa de arriba a la derecha). */
+  musica: boolean
   /** Bips de cuando hablan los personajes. */
   voces: boolean
   velocidadTexto: VelocidadTexto
@@ -21,6 +25,8 @@ export interface Ajustes {
 export const AJUSTES_INICIALES: Ajustes = {
   sonido: true,
   volumen: 80,
+  volumenMusica: 60,
+  musica: true,
   voces: true,
   velocidadTexto: 'normal',
   letraGrande: false,
@@ -45,8 +51,11 @@ export function leerAjustes(almacen: Almacen): Ajustes {
   try {
     const x = JSON.parse(almacen.getItem(CLAVE) ?? '{}') as Record<string, unknown>
     const a = { ...AJUSTES_INICIALES }
-    for (const k of ['sonido', 'voces', 'letraGrande', 'saltarPresentacion'] as const) if (typeof x[k] === 'boolean') a[k] = x[k]
-    if (typeof x.volumen === 'number' && Number.isFinite(x.volumen)) a.volumen = Math.min(100, Math.max(0, Math.round(x.volumen)))
+    for (const k of ['sonido', 'voces', 'letraGrande', 'saltarPresentacion', 'musica'] as const) if (typeof x[k] === 'boolean') a[k] = x[k]
+    for (const k of ['volumen', 'volumenMusica'] as const) {
+      const v = x[k]
+      if (typeof v === 'number' && Number.isFinite(v)) a[k] = Math.min(100, Math.max(0, Math.round(v)))
+    }
     if (VELOCIDADES.some((v) => v.id === x.velocidadTexto)) a.velocidadTexto = x.velocidadTexto as VelocidadTexto
     return a
   } catch {
