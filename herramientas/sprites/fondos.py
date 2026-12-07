@@ -164,6 +164,17 @@ LETRAS = {
     'I': ['XXX', '.X.', '.X.', '.X.', '.X.', '.X.', 'XXX'],
     'O': ['.XXX.', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.'],
     'C': ['.XXXX', 'X....', 'X....', 'X....', 'X....', 'X....', '.XXXX'],
+    'V': ['X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.X.X.', '..X..'],
+    'L': ['X....', 'X....', 'X....', 'X....', 'X....', 'X....', 'XXXXX'],
+    'P': ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X....', 'X....', 'X....'],
+    'R': ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X.X..', 'X..X.', 'X...X'],
+    'G': ['.XXXX', 'X....', 'X....', 'X.XXX', 'X...X', 'X...X', '.XXXX'],
+    'M': ['X...X', 'XX.XX', 'X.X.X', 'X.X.X', 'X...X', 'X...X', 'X...X'],
+    'S': ['.XXXX', 'X....', 'X....', '.XXX.', '....X', '....X', 'XXXX.'],
+    '$': ['..X..', '.XXXX', 'X.X..', '.XXX.', '..X.X', 'XXXX.', '..X..'],
+    'U': ['X...X', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.'],
+    '4': ['...X.', '..XX.', '.X.X.', 'X..X.', 'XXXXX', '...X.', '...X.'],
+    ' ': ['..', '..', '..', '..', '..', '..', '..'],
 }
 
 
@@ -377,6 +388,155 @@ def escena_centro():
         img.alpha_composite(a_imagen(TILES['calle']), (c * 16, 176))
     for x in (56, 248):
         farol(img, x, 148)
+    return img
+
+
+def contenedor(img, x, y, w, h, color, sombra):
+    """Contenedor de barco con ondulado vertical."""
+    d = ImageDraw.Draw(img)
+    d.rectangle([x, y, x + w - 1, y + h - 1], fill=PALETA['K'] + (255,))
+    d.rectangle([x + 1, y + 1, x + w - 2, y + h - 2], fill=color + (255,))
+    for xx in range(x + 3, x + w - 2, 3):
+        d.line([xx, y + 2, xx, y + h - 3], fill=sombra + (255,))
+    d.rectangle([x + w - 6, y + h // 2 - 3, x + w - 5, y + h // 2 + 3], fill=PALETA['K'] + (255,))
+
+
+def escena_puerto():
+    """Muelle 4 del Puerto de noche: contenedores, una grúa y agua oscura."""
+    img = cielo(semilla=41)
+    img.alpha_composite(edificios_lejos(semilla=23))
+    d = ImageDraw.Draw(img)
+    # grúa (silueta)
+    g = (40, 34, 70)
+    d.rectangle([236, 20, 241, 140], fill=g + (255,))
+    d.rectangle([180, 20, 318, 25], fill=g + (255,))
+    for xx in range(184, 316, 8):
+        d.line([xx, 25, xx + 4, 20], fill=CIELO[2] + (255,))
+    d.line([200, 25, 200, 70], fill=g + (255,))
+    d.rectangle([196, 70, 204, 76], fill=g + (255,))
+    img.putpixel((238, 18), PALETA['A'] + (255,))
+    img.putpixel((316, 19), PALETA['A'] + (255,))
+    # pilas de contenedores
+    pilas = [(0, [(PALETA['B'], PALETA['b']), (PALETA['N'], PALETA['n']), (PALETA['E'], PALETA['e'])]),
+             (52, [(PALETA['O'], PALETA['o']), (PALETA['B'], PALETA['b'])]),
+             (262, [(PALETA['E'], PALETA['e']), (PALETA['O'], PALETA['o']), (PALETA['N'], PALETA['n'])])]
+    for x0, cajas in pilas:
+        for i, (c, sm) in enumerate(cajas):
+            contenedor(img, x0, 128 - (i + 1) * 22, 56, 22, c, sm)
+    # muelle de madera
+    for x in range(0, ANCHO):
+        for y in range(144, 152):
+            c = PALETA['F'] if (y - 144) % 4 != 3 else PALETA['f']
+            if x % 24 == 0:
+                c = PALETA['f']
+            img.putpixel((x, y), c + (255,))
+    d.line([0, 143, ANCHO, 143], fill=PALETA['K'] + (255,))
+    # bitas (postes) del muelle
+    for x in (120, 210):
+        d.rectangle([x, 136, x + 6, 143], fill=PALETA['l'] + (255,))
+        d.rectangle([x - 1, 135, x + 7, 136], fill=PALETA['L'] + (255,))
+    # agua con reflejos tramados
+    for y in range(152, ALTO):
+        for x in range(ANCHO):
+            c = (16, 22, 52)
+            if (x + y * 3) % 11 == 0 and (y % 4 == 0):
+                c = (40, 64, 120)
+            if 150 <= x % 107 <= 160 and y % 3 == 0:
+                c = (90, 80, 40)
+            img.putpixel((x, y), c + (255,))
+    letrero = cartel('MUELLE 4')
+    img.alpha_composite(letrero, (8, 50))
+    farol(img, 96, 144)
+    return img
+
+
+def escena_torre():
+    """Oficina en lo alto de la Torre Codicia: ventanal a la ciudad, escritorio y alfombra roja."""
+    img = Image.new('RGBA', (ANCHO, ALTO), (24, 18, 30, 255))
+    d = ImageDraw.Draw(img)
+    # ventanal con la ciudad de noche
+    vista = cielo(semilla=55)
+    vista.alpha_composite(edificios_lejos(semilla=61))
+    ventana = vista.crop((0, 40, 200, 128))
+    img.paste(ventana, (60, 16))
+    for x in range(60, 261, 40):
+        d.rectangle([x - 1, 14, x + 1, 105], fill=PALETA['y'] + (255,))
+    d.rectangle([58, 14, 261, 16], fill=PALETA['y'] + (255,))
+    d.rectangle([58, 104, 261, 106], fill=PALETA['y'] + (255,))
+    # paredes de madera oscura con guardas doradas
+    for x in list(range(0, 58)) + list(range(262, ANCHO)):
+        for y in range(0, 144):
+            c = (58, 34, 28) if (x // 6) % 2 == 0 else (48, 28, 24)
+            img.putpixel((x, y), c + (255,))
+    for x in (0, 262):
+        d.rectangle([x, 60, x + 57, 62], fill=PALETA['y'] + (255,))
+    # cartel dorado
+    letrero = cartel('GRUPO CODICIA', color=PALETA['K'], fondo=PALETA['Y'])
+    img.alpha_composite(letrero, ((ANCHO - letrero.width) // 2, 112))
+    # piso: alfombra roja
+    for y in range(144, ALTO):
+        for x in range(ANCHO):
+            c = PALETA['b'] if (x + y) % 6 else PALETA['B']
+            img.putpixel((x, y), c + (255,))
+    d.line([0, 143, ANCHO, 143], fill=PALETA['K'] + (255,))
+    # escritorio a la derecha y caja fuerte a la izquierda
+    d.rectangle([232, 122, 300, 143], fill=PALETA['K'] + (255,))
+    d.rectangle([233, 123, 299, 142], fill=(96, 56, 34, 255))
+    d.rectangle([233, 123, 299, 126], fill=(130, 80, 48, 255))
+    d.rectangle([252, 112, 266, 122], fill=PALETA['K'] + (255,))
+    d.rectangle([253, 113, 265, 120], fill=PALETA['U'] + (255,))
+    img.alpha_composite(a_imagen(OBJETOS['caja_fuerte'][0]) if 'caja_fuerte' in OBJETOS else Image.new('RGBA', (1, 1)), (20, 120))
+    sombra = Image.new('RGBA', (ANCHO, ALTO), (8, 6, 16, 50))
+    img.alpha_composite(sombra)
+    return img
+
+
+def escena_comisaria():
+    """Sala de interrogatorios de la comisaría: azulejos, vidrio espejado, mesa y lámpara."""
+    img = Image.new('RGBA', (ANCHO, ALTO), (0, 0, 0, 255))
+    d = ImageDraw.Draw(img)
+    for y in range(0, 144):
+        for x in range(ANCHO):
+            c = (70, 76, 92) if (x % 16 == 0 or y % 12 == 0) else (96, 104, 120)
+            img.putpixel((x, y), c + (255,))
+    # vidrio espejado
+    d.rectangle([180, 24, 300, 96], fill=PALETA['K'] + (255,))
+    d.rectangle([182, 26, 298, 94], fill=(28, 34, 52, 255))
+    for i in range(0, 40, 6):
+        d.line([190 + i, 30, 210 + i, 60], fill=(48, 58, 84, 255))
+    # cartel SE BUSCA
+    d.rectangle([24, 30, 70, 84], fill=(220, 206, 170, 255))
+    d.rectangle([24, 30, 70, 31], fill=PALETA['K'] + (255,))
+    letrero = cartel('SE BUSCA', color=PALETA['K'], fondo=(220, 206, 170))
+    img.alpha_composite(letrero, (47 - letrero.width // 2, 34))
+    d.rectangle([34, 48, 60, 78], fill=PALETA['h'] + (255,))
+    d.rectangle([40, 52, 54, 64], fill=PALETA['K'] + (255,))
+    d.rectangle([42, 56, 44, 57], fill=PALETA['W'] + (255,))
+    d.rectangle([50, 56, 52, 57], fill=PALETA['W'] + (255,))
+    letrero = cartel('COMISARIA')
+    img.alpha_composite(letrero, (212, 8))
+    # piso
+    for y in range(144, ALTO):
+        for x in range(ANCHO):
+            c = (44, 46, 58) if (x // 8 + y // 8) % 2 else (56, 58, 72)
+            img.putpixel((x, y), c + (255,))
+    d.line([0, 143, ANCHO, 143], fill=PALETA['K'] + (255,))
+    # mesa de metal y lámpara colgante
+    d.rectangle([96, 124, 196, 128], fill=PALETA['K'] + (255,))
+    d.rectangle([97, 125, 195, 127], fill=PALETA['L'] + (255,))
+    for x in (100, 190):
+        d.rectangle([x, 128, x + 2, 143], fill=PALETA['l'] + (255,))
+    d.line([146, 0, 146, 40], fill=PALETA['K'] + (255,))
+    d.polygon([(136, 48), (156, 48), (150, 40), (142, 40)], fill=PALETA['l'] + (255,))
+    px = img.load()
+    for yy in range(49, 144):
+        for xx in range(60, 232):
+            dx = (xx - 146) / (10 + (yy - 48) * 0.8)
+            if abs(dx) < 1 and (xx + yy) % 2 == 0:
+                r, g, b, a = px[xx, yy]
+                px[xx, yy] = (min(255, r + 30), min(255, g + 28), min(255, b + 10), 255)
+    sombra = Image.new('RGBA', (ANCHO, ALTO), (8, 6, 16, 80))
+    img.alpha_composite(sombra)
     return img
 
 

@@ -261,6 +261,34 @@
         }
       }
     },
+    "lalo": {
+      "archivo": "personajes/lalo.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
+    "mamba": {
+      "archivo": "personajes/mamba.png",
+      "cuadro": [
+        16,
+        24
+      ],
+      "animaciones": {
+        "quieto": {
+          "fila": 0,
+          "cuadros": 2,
+          "fps": 2
+        }
+      }
+    },
     "bit": {
       "archivo": "personajes/bit.png",
       "cuadro": [
@@ -344,6 +372,8 @@
       "vecina": "retratos/vecina.png",
       "concejal": "retratos/concejal.png",
       "cocinera": "retratos/cocinera.png",
+      "lalo": "retratos/lalo.png",
+      "mamba": "retratos/mamba.png",
       "bit": "retratos/bit.png",
       "developeric": "retratos/developeric.png"
     }
@@ -548,7 +578,10 @@
       "callejon_municipalidad": "fondos/callejon_municipalidad.png",
       "mansion_prestado": "fondos/mansion_prestado.png",
       "guarida_selecta": "fondos/guarida_selecta.png",
-      "centro_banco": "fondos/centro_banco.png"
+      "centro_banco": "fondos/centro_banco.png",
+      "puerto_muelle": "fondos/puerto_muelle.png",
+      "torre_codicia": "fondos/torre_codicia.png",
+      "comisaria": "fondos/comisaria.png"
     },
     "nota_suelo": "Los personajes pisan en y = 144 (borde superior de la vereda)."
   }

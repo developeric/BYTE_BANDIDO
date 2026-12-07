@@ -1,5 +1,4 @@
 node_modules
 dist
 *.local
-herramientas/graficos
 __pycache__

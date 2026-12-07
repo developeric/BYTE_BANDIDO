@@ -9,4 +9,6 @@ python3 demo.py
 rm -rf ../../public/graficos
 cp -r ../graficos ../../public/graficos
 rm -rf ../../public/graficos/vista_previa ../../public/graficos/codigo ../../public/graficos/demo_skitch.html
+# Logos de redes que pasó Eric (ya pixelados, se copian tal cual)
+cp redes/*.png ../../public/graficos/ui/
 echo "Gráficos copiados a public/graficos"

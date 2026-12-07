@@ -296,6 +296,53 @@ COCINERA_TORSO = grilla('''
 ''', W)
 
 
+# ---------------- LALO PEREYRA, el sereno del puerto (Acto 2) ----------------
+LALO_CABEZA = grilla('''
+....KKKKK
+...KbBbBbK
+..KbBbBbBbK
+..KKKKKKKKK
+..KTTTTTTTK
+..KTKTTTKTK
+..KTTTTTTtK
+..KZZZZZZZK
+...KtTTTtK
+....KFFK
+''', W)
+LALO_TORSO = grilla('''
+..KFFFFFFFFK
+.KFFFFFFFFFFK
+.KFFfFFFFfFFK
+.KFFfFFFFfFFK
+.KTFfFFFFfFTKYY
+.KKFFFFFFFFKK
+..KffffffffK
+''', W)
+
+# ---------------- RAMONA "MAMBA" RUIZ, jefa de seguridad de Codicia (Acto 2) ----------------
+MAMBA_CABEZA = grilla('''
+....KKKK
+...KqqqqK
+..KKqqqqKK
+.KqqqqqqqqK
+.KqSSSSSSqK
+.KqKKKSKKKK
+.KqSSSSSSsK
+..KSSBBSSsK
+...KsSSsK
+....KWWK
+''', W)
+MAMBA_TORSO = grilla('''
+..KIIIWWIIIK
+.KIIIIWBIIIIK
+.KIIiIWBIiIIK
+.KIIiIIIIiIIK
+.KSIiIIIIiISK
+.KKIIIIIIIIKK
+..KiiiiiiiiK
+''', W)
+
+
 def frames_npcs():
     return {
         'selecta':  {'quieto': respirar(SELECTA_CABEZA, SELECTA_TORSO, SELECTA_PIERNAS)},
@@ -309,6 +356,8 @@ def frames_npcs():
         'vecina':   {'quieto': respirar(VECINA_CABEZA, VECINA_TORSO, FALDA)},
         'concejal': {'quieto': respirar(CONCEJAL_CABEZA, CONCEJAL_TORSO, PIERNAS_PANTALON('l'))},
         'cocinera': {'quieto': respirar(COCINERA_CABEZA, COCINERA_TORSO, FALDA)},
+        'lalo':     {'quieto': respirar(LALO_CABEZA, LALO_TORSO, PIERNAS_PANTALON('l'))},
+        'mamba':    {'quieto': respirar(MAMBA_CABEZA, MAMBA_TORSO, PIERNAS_PANTALON('I'))},
     }
 
 

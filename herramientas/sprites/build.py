@@ -209,6 +209,10 @@ guardar(num, 'ui/numeros_3x5.png')
 
 lg = fondos.logo()
 guardar(lg, 'ui/logo.png')
+from logo_estudio import logo_completo
+guardar(logo_completo('B$'), 'ui/logo_estudio.png')
+from logo_estudio import notebook as notebook_estudio
+guardar(notebook_estudio('B$'), 'ui/logo_estudio_notebook.png')
 meta['ui'] = {
     'caja_dialogo': {'archivo': 'ui/caja_dialogo.png', 'nueve_partes_borde': 4},
     'barra_sospecha': {'marco': 'ui/barra_sospecha_marco.png', 'interior': [2, 2, 62, 6],
@@ -226,7 +230,8 @@ lluvia = [fondos.lluvia(i) for i in range(3)]
 guardar(hoja(lluvia), 'fondos/lluvia.png', previa=False)
 escenas = {'pantalla_titulo': fondos.pantalla_titulo(), 'barrio_las_moras': fondos.escena_barrio(),
            'callejon_municipalidad': fondos.escena_callejon(), 'mansion_prestado': fondos.escena_mansion(),
-           'guarida_selecta': fondos.escena_guarida(), 'centro_banco': fondos.escena_centro()}
+           'guarida_selecta': fondos.escena_guarida(), 'centro_banco': fondos.escena_centro(),
+           'puerto_muelle': fondos.escena_puerto(), 'torre_codicia': fondos.escena_torre(), 'comisaria': fondos.escena_comisaria()}
 for n, im in escenas.items():
     guardar(im, f'fondos/{n}.png')
 meta['fondos'] = {
