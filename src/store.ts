@@ -22,12 +22,15 @@ import {
 } from './engine/juego'
 import type { ArticuloTienda, LineaTerminal, Partida, Resultado, ResumenNivel, TonoPiel } from './engine/juego'
 import type { Buzo } from './engine/tienda'
-import { guardar } from './engine/guardado'
+import { cargar, guardar, RANURAS } from './engine/guardado'
 import type { Ranura } from './engine/guardado'
+import { niveles } from './levels'
+import { AJUSTES_INICIALES, guardarAjustes, leerAjustes } from './ajustes'
+import type { Ajustes } from './ajustes'
 import type { Imagenes, AnimSkitch } from './graficos'
-import { activarSonido, sonido } from './audio'
+import { activarSonido, activarVoces, ponerVolumen, sonido } from './audio'
 
-export type Pantalla = 'carga' | 'titulo' | 'ranuras' | 'creador' | 'mapa' | 'juego'
+export type Pantalla = 'carga' | 'presentacion' | 'titulo' | 'ajustes' | 'ranuras' | 'creador' | 'mapa' | 'juego'
 export type AppCelular = 'inicio' | 'mensajes' | 'objetivos' | 'banco' | 'tienda' | 'libreta' | 'ajustes'
 
 const MAX_LINEAS_TERMINAL = 200
@@ -69,6 +72,10 @@ interface Estado {
   listo: (SQL: SqlJsStatic, imgs: Imagenes) => void
   fallo: (mensaje: string) => void
   irA: (p: Pantalla) => void
+  /** Al terminar la presentación: el menú aparece de a poco desde negro. */
+  entrarAlMenu: () => void
+  fundirMenu: boolean
+  menuFundido: () => void
   abrirApp: (a: AppCelular) => void
   empezarPartida: (ranura: Ranura, tono: TonoPiel) => void
   continuarPartida: (ranura: Ranura, p: Partida) => void
@@ -82,8 +89,30 @@ interface Estado {
   buzo: (b: Buzo) => void
   cambiarTono: (t: TonoPiel) => void
   alternarSonido: () => void
+  /** Ajustes del juego (valen para todas las partidas). */
+  ajustes: Ajustes
+  cambiarAjuste: <K extends keyof Ajustes>(k: K, v: Ajustes[K]) => void
+  /** "Cargar Partida": la última ranura jugada, si existe y no está terminada. */
+  ultimaPartida: () => { ranura: Ranura; partida: Partida } | null
+  cargarUltimaPartida: () => void
   avanzarDialogo: () => void
   cerrarResumen: () => void
+}
+
+function leerDelNavegador(): Ajustes {
+  try {
+    return leerAjustes(window.localStorage)
+  } catch {
+    return { ...AJUSTES_INICIALES }
+  }
+}
+
+/** Lleva los ajustes al sonido y a la página. */
+function aplicarAjustes(a: Ajustes): void {
+  activarSonido(a.sonido)
+  ponerVolumen(a.volumen)
+  activarVoces(a.voces)
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('letra-grande', a.letraGrande)
 }
 
 let temporizadores: number[] = []
@@ -95,10 +124,13 @@ function despues(ms: number, fn: () => void): void {
   temporizadores.push(window.setTimeout(fn, ms))
 }
 
+const CLAVE_ULTIMA = 'byte-bandido-ultima-ranura'
+
 function persistir(ranura: Ranura | null, p: Partida | null): void {
   if (!ranura || !p) return
   try {
     guardar(window.localStorage, ranura, p)
+    window.localStorage.setItem(CLAVE_ULTIMA, String(ranura))
   } catch {
     // Si el navegador no deja guardar (modo privado), el juego sigue igual.
   }
@@ -172,6 +204,8 @@ export const useJuego = create<Estado>((set, get) => {
     imgs: null,
     errorCarga: null,
     pantalla: 'carga',
+    fundirMenu: false,
+    ajustes: AJUSTES_INICIALES,
     ranura: null,
     partida: null,
     terminal: [],
@@ -184,13 +218,19 @@ export const useJuego = create<Estado>((set, get) => {
     atrapadoEn: 0,
     developeric: null,
 
-    listo: (SQL, imgs) => set({ SQL, imgs, pantalla: 'titulo' }),
+    listo: (SQL, imgs) => {
+      const ajustes = leerDelNavegador()
+      aplicarAjustes(ajustes)
+      set({ SQL, imgs, ajustes, pantalla: ajustes.saltarPresentacion ? 'titulo' : 'presentacion' })
+    },
     fallo: (mensaje) => set({ errorCarga: mensaje }),
     irA: (pantalla) => {
       sonido.clic()
       limpiarTemporizadores()
       set({ pantalla, developeric: null })
     },
+    entrarAlMenu: () => set({ pantalla: 'titulo', fundirMenu: true }),
+    menuFundido: () => set({ fundirMenu: false }),
     abrirApp: (app) => {
       sonido.clic()
       set({ app, avisoObjetivos: app === 'objetivos' ? false : get().avisoObjetivos })
@@ -198,13 +238,11 @@ export const useJuego = create<Estado>((set, get) => {
 
     empezarPartida: (ranura, tono) => {
       const p = nuevaPartida(tono)
-      activarSonido(p.sonido)
       set({ ranura, partida: p, mensajes: [], terminal: [], dialogo: [], resumen: null })
       persistir(ranura, p)
       get().jugarNivel(p.nivel)
     },
     continuarPartida: (ranura, p) => {
-      activarSonido(p.sonido)
       set({ ranura, partida: p, mensajes: [], terminal: [], dialogo: [], resumen: null, pantalla: 'mapa' })
     },
     jugarNivel: (id) => {
@@ -256,13 +294,43 @@ export const useJuego = create<Estado>((set, get) => {
       set({ partida: p })
       persistir(ranura, p)
     },
-    alternarSonido: () => {
-      const { partida, ranura } = get()
-      if (!partida) return
-      const p = { ...partida, sonido: !partida.sonido }
-      activarSonido(p.sonido)
-      set({ partida: p })
-      persistir(ranura, p)
+    alternarSonido: () => get().cambiarAjuste('sonido', !get().ajustes.sonido),
+    cambiarAjuste: (k, v) => {
+      const ajustes = { ...get().ajustes, [k]: v }
+      aplicarAjustes(ajustes)
+      set({ ajustes })
+      try {
+        guardarAjustes(window.localStorage, ajustes)
+      } catch {
+        // Sin almacenamiento (modo privado): valen hasta cerrar la pestaña.
+      }
+    },
+    ultimaPartida: () => {
+      try {
+        const terminada = (p: Partida) => niveles.every((n) => p.completados.includes(n.id))
+        const r = Number(window.localStorage.getItem(CLAVE_ULTIMA))
+        const ranura = RANURAS.find((x) => x === r)
+        if (ranura) {
+          const partida = cargar(window.localStorage, ranura)
+          // Si ya completó todos los golpes, no hay nada para cargar
+          return partida && !terminada(partida) ? { ranura, partida } : null
+        }
+        // Partidas guardadas antes de que existiera este botón: la primera ranura sin terminar
+        for (const x of RANURAS) {
+          const partida = cargar(window.localStorage, x)
+          if (partida && !terminada(partida)) return { ranura: x, partida }
+        }
+        return null
+      } catch {
+        return null
+      }
+    },
+    cargarUltimaPartida: () => {
+      const u = get().ultimaPartida()
+      if (!u) return
+      sonido.clic()
+      set({ ranura: u.ranura, partida: u.partida, mensajes: [], terminal: [], dialogo: [], resumen: null })
+      get().jugarNivel(u.partida.nivel)
     },
     avanzarDialogo: () => {
       const { dialogo, developeric } = get()

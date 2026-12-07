@@ -16,6 +16,14 @@
   --color-gris: #9c9eb2;
 }
 
+:root {
+  /* Escala de letra de la notebook y los diálogos (Ajustes → Tamaño de letra) */
+  --letra: 1;
+}
+html.letra-grande {
+  --letra: 1.3;
+}
+
 html,
 body {
   background: var(--color-noche);
@@ -23,7 +31,8 @@ body {
 }
 
 img.pixel,
-canvas.pixel {
+canvas.pixel,
+video.pixel {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -107,4 +116,53 @@ canvas.pixel {
 }
 .vibrar {
   animation: vibrar 0.2s steps(2) 3;
+}
+
+/* El menú aparece de a poco desde negro después de la presentación */
+@keyframes menu-velo {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.menu-velo {
+  animation: menu-velo 1.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-velo {
+    animation-duration: 0.01s;
+  }
+}
+
+/* Barra de volumen pixelada */
+.volumen-pixel {
+  appearance: none;
+  height: 12px;
+  background: #0e0a1c;
+  border: 3px solid #f4f0e8;
+  cursor: pointer;
+}
+.volumen-pixel::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  background: #fcd040;
+  border: 3px solid #0e0a1c;
+}
+.volumen-pixel::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  background: #fcd040;
+  border: 3px solid #0e0a1c;
+  border-radius: 0;
+}
+.volumen-pixel:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.volumen-pixel:focus-visible {
+  outline: 3px solid #6ebef0;
+  outline-offset: 3px;
 }

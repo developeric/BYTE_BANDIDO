@@ -252,6 +252,7 @@ function Ajustes() {
   const partida = useJuego((s) => s.partida)
   const cambiarTono = useJuego((s) => s.cambiarTono)
   const alternarSonido = useJuego((s) => s.alternarSonido)
+  const sonidoActivo = useJuego((s) => s.ajustes.sonido)
   const irA = useJuego((s) => s.irA)
   const [codigo, setCodigo] = useState<string | null>(null)
   if (!partida) return null
@@ -268,7 +269,7 @@ function Ajustes() {
       </div>
       <p className="mb-1">Sonido</p>
       <button type="button" onClick={alternarSonido} className="boton-pixel mb-3 !px-2 !py-1 !text-[7px]" data-prueba="sonido">
-        {partida.sonido ? 'Encendido' : 'Apagado'}
+        {sonidoActivo ? 'Encendido' : 'Apagado'}
       </button>
       <p className="mb-1">Partida</p>
       <div className="mb-3 flex flex-wrap gap-2">

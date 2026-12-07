@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useJuego } from '../store'
 import { NOMBRES, retratoDe, urlRetrato } from '../graficos'
 import { sonido } from '../audio'
-
-const VELOCIDAD_MS = 22
+import { msPorLetra } from '../ajustes'
 
 /** Caja de diálogo con retrato. El texto aparece letra por letra. */
 export function Dialogo() {
@@ -11,11 +10,17 @@ export function Dialogo() {
   const quedan = useJuego((s) => s.dialogo.length)
   const tono = useJuego((s) => s.partida?.tono ?? 'claro')
   const avanzar = useJuego((s) => s.avanzarDialogo)
+  const velocidad = useJuego((s) => msPorLetra(s.ajustes.velocidadTexto))
   const [letras, setLetras] = useState(0)
 
   useEffect(() => {
     setLetras(0)
     if (!linea) return
+    // Texto instantáneo: aparece todo junto (y sin bips de voz)
+    if (velocidad === 0) {
+      setLetras(linea.texto.length + 1)
+      return
+    }
     const id = window.setInterval(() => {
       setLetras((n) => {
         if (n >= linea.texto.length) {
@@ -24,9 +29,9 @@ export function Dialogo() {
         }
         return n + 1
       })
-    }, VELOCIDAD_MS)
+    }, velocidad)
     return () => window.clearInterval(id)
-  }, [linea])
+  }, [linea, velocidad])
 
   // Cada personaje "habla" con bips de su propio tono (uno cada dos letras que aparecen)
   useEffect(() => {
@@ -69,10 +74,10 @@ export function Dialogo() {
     >
       {retrato && <img src={urlRetrato(retrato)} alt="" className="pixel h-16 w-16 shrink-0 sm:h-20 sm:w-20" />}
       <span className="flex min-w-0 flex-1 flex-col gap-2">
-        {!narrador && <span className="text-[10px] text-oro">{NOMBRES[linea.personaje]}</span>}
-        <span className={`text-[10px] leading-[1.7] sm:text-[11px] ${narrador ? 'italic text-celeste' : ''}`}>{linea.texto.slice(0, letras)}</span>
+        {!narrador && <span className="text-[length:calc(10px*var(--letra))] text-oro">{NOMBRES[linea.personaje]}</span>}
+        <span className={`text-[length:calc(10px*var(--letra))] leading-[1.7] sm:text-[length:calc(11px*var(--letra))] ${narrador ? 'italic text-celeste' : ''}`}>{linea.texto.slice(0, letras)}</span>
       </span>
-      <span className="self-end text-[9px] text-gris">
+      <span className="self-end text-[length:calc(9px*var(--letra))] text-gris">
         {completo ? <span className="cursor-parpadeo">▼</span> : null} {quedan > 1 ? `${quedan - 1}+` : ''}
       </span>
     </button>

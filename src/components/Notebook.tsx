@@ -31,7 +31,7 @@ function Linea({ l }: { l: LineaTerminal }) {
             {filas.length > MAX_FILAS ? ` (se muestran ${MAX_FILAS})` : ''}
           </p>
           <div className="scroll-pixel max-h-56 overflow-auto border border-terminal/40">
-            <table className="border-collapse text-[11px]">
+            <table className="border-collapse text-[length:calc(11px*var(--letra))]">
               <thead className="sticky top-0 bg-noche2">
                 <tr>
                   {columnas.map((c, i) => (
@@ -124,28 +124,28 @@ export function Notebook() {
 
   return (
     <section className="flex flex-col border-[3px] border-white bg-[#0b0f0c] shadow-[0_0_0_3px_#0e0a1c]" aria-label="Notebook">
-      <header className="flex items-center justify-between gap-2 border-b-[3px] border-white bg-[#3a3c52] px-3 py-1.5 font-pixel text-[9px]">
+      <header className="flex items-center justify-between gap-2 border-b-[3px] border-white bg-[#3a3c52] px-3 py-1.5 font-pixel text-[length:calc(9px*var(--letra))]">
         <span>REGISTRO CENTRAL · notebook de Skitch</span>
         <button
           type="button"
           onClick={pista}
           disabled={!paso || paso.tipo === 'eleccion' || paso.tipo === 'pregunta' || developeric !== null}
           title="Developeric te trae una pista en su moto"
-          className="boton-pixel !px-2 !py-1 !text-[8px]"
+          className="boton-pixel !px-2 !py-1 !text-[length:calc(8px*var(--letra))]"
           data-prueba="pedir-pista"
         >
           Pista
         </button>
       </header>
-      <div className="border-b border-terminal/30 bg-noche2 px-3 py-2 font-pixel text-[9px] leading-[1.7] text-oro" data-prueba="objetivo">
+      <div className="border-b border-terminal/30 bg-noche2 px-3 py-2 font-pixel text-[length:calc(9px*var(--letra))] leading-[1.7] text-oro" data-prueba="objetivo">
         OBJETIVO: <span className="text-white">{objetivoActual(partida)}</span>
       </div>
-      <div ref={salidaRef} className="scroll-pixel h-72 overflow-y-auto px-3 py-2 font-mono text-[12px] leading-relaxed" onClick={() => entradaRef.current?.focus()} data-prueba="salida">
+      <div ref={salidaRef} className="scroll-pixel h-72 overflow-y-auto px-3 py-2 font-mono text-[length:calc(12px*var(--letra))] leading-relaxed" onClick={() => entradaRef.current?.focus()} data-prueba="salida">
         {terminal.map((l, i) => (
           <Linea key={i} l={l} />
         ))}
       </div>
-      <div className="flex items-start gap-2 border-t border-terminal/30 px-3 py-2 font-mono text-[12px]">
+      <div className="flex items-start gap-2 border-t border-terminal/30 px-3 py-2 font-mono text-[length:calc(12px*var(--letra))]">
         <span className="pt-1 text-terminal">$</span>
         <textarea
           ref={entradaRef}
@@ -161,7 +161,7 @@ export function Notebook() {
           data-prueba="entrada"
           className="flex-1 resize-none bg-transparent p-1 text-white placeholder:text-gris/60 focus:outline focus:outline-1 focus:outline-terminal/50"
         />
-        <button type="button" onClick={enviar} className="boton-pixel !px-3 !py-2 !text-[9px]" data-prueba="ejecutar">
+        <button type="button" onClick={enviar} className="boton-pixel !px-3 !py-2 !text-[length:calc(9px*var(--letra))]" data-prueba="ejecutar">
           Ejecutar
         </button>
       </div>

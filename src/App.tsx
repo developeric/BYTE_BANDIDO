@@ -8,6 +8,8 @@ import { Escena } from './components/Escena'
 import { Notebook } from './components/Notebook'
 import { Celular } from './components/Celular'
 import { Creador, Mapa, Ranuras, Titulo } from './components/Pantallas'
+import { Presentacion } from './components/Presentacion'
+import { AjustesPantalla } from './components/AjustesPantalla'
 
 function Juego() {
   return (
@@ -45,9 +47,18 @@ export default function App() {
 
   switch (pantalla) {
     case 'carga':
-      return <p className="p-8 font-pixel text-[11px] text-gris">Encendiendo REGISTRO CENTRAL…</p>
+      // Pantalla negra mientras carga (empalma con la presentación)
+      return (
+        <div className="fixed inset-0 bg-black" role="status">
+          <span className="sr-only">Cargando…</span>
+        </div>
+      )
+    case 'presentacion':
+      return <Presentacion />
     case 'titulo':
       return <Titulo />
+    case 'ajustes':
+      return <AjustesPantalla />
     case 'ranuras':
       return <Ranuras />
     case 'creador':

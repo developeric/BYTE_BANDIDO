@@ -19,20 +19,76 @@ function Fondo({ archivo, children, oscuro = 0.55 }: { archivo: string; children
   )
 }
 
+// ------------------------------------------------------------------ Redes de Developeric
+
+const REDES = [
+  { nombre: 'GitHub', url: 'https://github.com/developeric', icono: 'red_github' },
+  { nombre: 'X', url: 'https://x.com/EricEsUnPajero', icono: 'red_x' },
+  { nombre: 'Instagram', url: 'https://www.instagram.com/eeriction/', icono: 'red_instagram' },
+]
+
+function Redes() {
+  return (
+    <footer className="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-noche/85 px-4 py-3" data-prueba="redes">
+      <span className="flex items-center gap-2 text-[9px] text-oro">
+        <img src={urlGrafico('ui/logo_estudio_notebook.png')} alt="" className="pixel h-[33px] w-[42px]" />
+        Developeric Games
+      </span>
+      {REDES.map((r) => (
+        <a
+          key={r.nombre}
+          href={r.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-celeste"
+          data-prueba={`red-${r.nombre.toLowerCase()}`}
+          aria-label={r.nombre}
+          title={r.nombre}
+        >
+          <img src={urlGrafico(`ui/${r.icono}.png`)} alt="" className="pixel h-10 w-10 object-contain" />
+        </a>
+      ))}
+    </footer>
+  )
+}
+
 // ------------------------------------------------------------------ Título
 
 export function Titulo() {
   const irA = useJuego((s) => s.irA)
+  const fundir = useJuego((s) => s.fundirMenu)
+  const menuFundido = useJuego((s) => s.menuFundido)
+  const cargarUltima = useJuego((s) => s.cargarUltimaPartida)
+  // Se lee una vez al entrar al menú (la partida guardada no cambia mientras está abierto)
+  const [ultima] = useState(() => useJuego.getState().ultimaPartida())
   return (
     <Fondo archivo="fondos/pantalla_titulo.png" oscuro={0}>
-      <div className="h-[30vh]" />
-      <p className="text-center text-[11px] leading-[1.8] text-celeste drop-shadow-[2px_2px_0_#0e0a1c]">El Robin Hood de los datos · Aprendé SQL robando</p>
-      <button type="button" className="boton-pixel boton-oro !text-[12px]" onClick={() => irA('ranuras')} data-prueba="jugar">
-        JUGAR
-      </button>
-      <p className="max-w-md text-center text-[8px] leading-[1.8] text-gris drop-shadow-[2px_2px_0_#0e0a1c]">
-        Todos los personajes y lugares son inventados. Los "robos" pasan solo en la base de datos del juego.
-      </p>
+      {/* Después de la presentación, un velo negro se va aclarando y deja ver el menú */}
+      {fundir && <div className="menu-velo pointer-events-none fixed inset-0 z-50 bg-black" onAnimationEnd={menuFundido} aria-hidden="true" />}
+      {/* Justo debajo del cartel BYTE BANDIDO del fondo (que mide 320x180 y se escala para cubrir la pantalla) */}
+      <div className="absolute inset-x-0 flex flex-col items-center gap-4 px-6" style={{ top: 'calc(50vh - 4 * max(100vw / 320, 100vh / 180) + 14px)' }}>
+        <p className="text-center text-[11px] leading-[1.8] text-celeste drop-shadow-[2px_2px_0_#0e0a1c]">El Robin Hood de los datos · Aprendé SQL robando</p>
+        <div className="flex w-64 flex-col items-stretch gap-3">
+          <button type="button" className="boton-pixel boton-oro !text-[12px]" onClick={() => irA('ranuras')} data-prueba="jugar">
+            JUGAR
+          </button>
+          {ultima && (
+            <button type="button" className="boton-pixel !text-[11px]" onClick={cargarUltima} data-prueba="cargar-partida">
+              Cargar Partida
+              <span className="mt-1.5 block text-[7px] text-gris">
+                Ranura {ultima.ranura} · Golpe {ultima.partida.nivel}
+              </span>
+            </button>
+          )}
+          <button type="button" className="boton-pixel !text-[11px]" onClick={() => irA('ajustes')} data-prueba="ajustes">
+            Ajustes
+          </button>
+        </div>
+        <p className="max-w-md text-center text-[8px] leading-[1.8] text-gris drop-shadow-[2px_2px_0_#0e0a1c]">
+          Todos los personajes y lugares son inventados. Los "robos" pasan solo en la base de datos del juego.
+        </p>
+      </div>
+      <Redes />
     </Fondo>
   )
 }

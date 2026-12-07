@@ -33,8 +33,8 @@ export function Pizarra() {
       data-prueba="pizarra"
       aria-label="Pizarra"
     >
-      <p className={`mb-2 inline-block px-1 text-[9px] ${marcada(resaltar, 'titulo', null) ? oro : 'text-oro'}`}>TABLA: {tabla.nombre}</p>
-      <table className="mb-3 w-full border-collapse text-[9px] sm:text-[10px]">
+      <p className={`mb-2 inline-block px-1 text-[length:calc(9px*var(--letra))] ${marcada(resaltar, 'titulo', null) ? oro : 'text-oro'}`}>TABLA: {tabla.nombre}</p>
+      <table className="mb-3 w-full border-collapse text-[length:calc(9px*var(--letra))] sm:text-[length:calc(10px*var(--letra))]">
         <thead>
           <tr>
             {tabla.columnas.map((c, j) => (
@@ -56,10 +56,10 @@ export function Pizarra() {
           ))}
         </tbody>
       </table>
-      <p className="mb-2 text-[9px] leading-[1.7] text-white sm:text-[10px]">{paso.pregunta}</p>
+      <p className="mb-2 text-[length:calc(9px*var(--letra))] leading-[1.7] text-white sm:text-[length:calc(10px*var(--letra))]">{paso.pregunta}</p>
       <div className="flex flex-wrap gap-2">
         {paso.opciones.map((o, i) => (
-          <button key={o} type="button" disabled={hayDialogo} onClick={() => responder(i)} className="boton-pixel !px-3 !py-2 !text-[9px]" data-prueba={`respuesta-${i}`}>
+          <button key={o} type="button" disabled={hayDialogo} onClick={() => responder(i)} className="boton-pixel !px-3 !py-2 !text-[length:calc(9px*var(--letra))]" data-prueba={`respuesta-${i}`}>
             {o}
           </button>
         ))}
