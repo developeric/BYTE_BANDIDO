@@ -43,6 +43,15 @@ export interface Partida {
   robos: Robo[]
   atrapadas: number
   sonido: boolean
+  /** Lo que el jugador anotó en la app Notas del celular (las partidas viejas no lo tienen). */
+  notas?: Nota[]
+}
+
+export interface Nota {
+  id: number
+  texto: string
+  /** Golpe en el que se escribió. */
+  golpe: number
 }
 
 export type LineaTerminal =
@@ -73,4 +82,6 @@ export interface Resultado {
   resumen?: ResumenNivel
   /** Pista recién comprada (la trae Developeric). */
   pista?: { numero: number; texto: string }
+  /** Dato importante recién descubierto: el celular sugiere guardarlo en Notas. */
+  notaSugerida?: string
 }

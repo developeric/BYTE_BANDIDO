@@ -35,6 +35,7 @@ export const golpe24: Nivel = {
     },
     {
       tipo: 'consulta',
+      anotar: 'Las empresas con más plata: Grupo Codicia (cuenta 70), Inversiones Nube (75) y Fundación Sonrisa (77).',
       objetivo: "Ahora solo las cuentas de empresas (descripcion que empieza con 'Cuenta de') que tienen más plata que el promedio DE LAS EMPRESAS. Columnas id, descripcion y saldo.",
       solucion: "SELECT id, descripcion, saldo FROM cuentas WHERE descripcion LIKE 'Cuenta de%' AND saldo > (SELECT AVG(saldo) FROM cuentas WHERE descripcion LIKE 'Cuenta de%');",
       ordenImporta: false,

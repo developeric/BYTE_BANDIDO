@@ -25,6 +25,7 @@ export const golpe25: Nivel = {
   pasos: [
     {
       tipo: 'consulta',
+      anotar: 'Empresas fantasma (sin empleados): Consultora Humo, Limpiezas Brillo Total e Inversiones Nube (cuenta 75).',
       objetivo: 'El nombre de las empresas que no tienen ningún empleado.',
       solucion: 'SELECT nombre FROM empresas e WHERE NOT EXISTS (SELECT 1 FROM empleados x WHERE x.empresa_id = e.id);',
       ordenImporta: false,
@@ -48,6 +49,7 @@ export const golpe25: Nivel = {
     },
     {
       tipo: 'eleccion',
+      anotar: 'Objetivo de esta noche: {nombre}, cuenta {cuenta_id}.',
       pregunta: 'El Gato tiene dos ideas para el golpe de esta noche. ¿Cuál hacés?',
       opciones: [
         {

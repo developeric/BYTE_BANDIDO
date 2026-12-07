@@ -5,7 +5,7 @@ import type { LineaDialogo } from '../../levels'
 import { limitarHonor } from '../honor'
 import { BONUS_SIN_ERRORES, MULTA_ATRAPADO, PARTE_SKITCH, SOSPECHA } from './reglas'
 import type { Partida, Resultado } from './tipos'
-import { buscarNivel, formatoPlata } from './partida'
+import { buscarNivel, formatoPlata, rellenar } from './partida'
 
 export function resultado(partida: Partida, extra: Partial<Omit<Resultado, 'partida'>> = {}): Resultado {
   return { partida, salida: extra.salida ?? [], dialogo: extra.dialogo ?? [], efectos: extra.efectos ?? [], resumen: extra.resumen, pista: extra.pista }
@@ -57,6 +57,8 @@ export function avanzar(p: Partida, r: Resultado, dialogoPrevio: LineaDialogo[])
     perdonadoEnPaso: false,
   }
   r.efectos.push('paso')
+  const hecho = nivel.pasos[p.paso]
+  if (hecho?.anotar) r.notaSugerida = rellenar(hecho.anotar, n)
   r.dialogo.push(...segun(dialogoPrevio, n))
   if (n.paso < nivel.pasos.length) {
     const sig = nivel.pasos[n.paso]

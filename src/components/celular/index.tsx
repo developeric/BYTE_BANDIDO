@@ -10,13 +10,15 @@ import { Banco } from './Banco'
 import { Tienda } from './Tienda'
 import { Libreta } from './Libreta'
 import { Ajustes } from './Ajustes'
+import { Notas, SugerenciaNota } from './Notas'
+import { Calculadora } from './Calculadora'
 
 /** El celular de Skitch, con sus apps. */
 export function Celular() {
   const app = useJuego((s) => s.app)
   const abrir = useJuego((s) => s.abrirApp)
   const aviso = useJuego((s) => s.avisoObjetivos)
-  const contenido = { inicio: <Inicio />, mensajes: <Mensajes />, objetivos: <Objetivos />, banco: <Banco />, tienda: <Tienda />, libreta: <Libreta />, ajustes: <Ajustes /> }[app]
+  const contenido = { inicio: <Inicio />, mensajes: <Mensajes />, objetivos: <Objetivos />, banco: <Banco />, tienda: <Tienda />, libreta: <Libreta />, notas: <Notas />, calculadora: <Calculadora />, ajustes: <Ajustes /> }[app]
   const ahora = new Date()
 
   return (
@@ -29,6 +31,7 @@ export function Celular() {
           </span>
           <span>SKITCH ▮▮▮</span>
         </div>
+        <SugerenciaNota />
         <div className="scroll-pixel flex-1 overflow-y-auto px-2 py-2">{contenido}</div>
         {app !== 'inicio' && (
           <button type="button" onClick={() => abrir('inicio')} className="border-t-2 border-white/30 bg-noche py-1.5 text-[7px] hover:text-oro" data-prueba="cel-inicio">

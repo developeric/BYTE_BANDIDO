@@ -13,6 +13,8 @@ export const APPS: { id: AppCelular; nombre: string; icono: string }[] = [
   { id: 'banco', nombre: 'Banco', icono: 'app_banco' },
   { id: 'tienda', nombre: 'Tienda', icono: 'tienda' },
   { id: 'libreta', nombre: 'Libreta', icono: 'libreta' },
+  { id: 'notas', nombre: 'Notas', icono: 'app_notas' },
+  { id: 'calculadora', nombre: 'Calcu', icono: 'app_calculadora' },
   { id: 'ajustes', nombre: 'Ajustes', icono: 'app_ajustes' },
 ]
 

@@ -863,3 +863,43 @@ B....
 ................
 ''', 16),
 }
+
+# ---------------- Apps del celular: Notas y Calculadora ----------------
+ICONOS.update({
+    'app_notas': grilla('''
+................
+...KKKKKKKKKK...
+..KYYYYYYYYYYK..
+..KYYYYYYYYYYK..
+..KWWWWWWWWWWK..
+..KWllllllllWK..
+..KWWWWWWWWWWK..
+..KWllllllWWWK..
+..KWWWWWWWWWWK..
+..KWlllllllWWK..
+..KWWWWWWWWWWK..
+..KWllllWWWWWK..
+..KWWWWWWWWWWK..
+...KKKKKKKKKK...
+................
+................
+''', 16),
+    'app_calculadora': grilla('''
+................
+...KKKKKKKKKK...
+..KLLLLLLLLLLK..
+..KLKKKKKKKKLK..
+..KLKMMMMMMKLK..
+..KLKKKKKKKKLK..
+..KLLLLLLLLLLK..
+..KLWKWKWKOKLK..
+..KLLLLLLLLLLK..
+..KLWKWKWKOKLK..
+..KLLLLLLLLLLK..
+..KLWKWKWKOKLK..
+..KLLLLLLLLLLK..
+...KKKKKKKKKK...
+................
+................
+''', 16),
+})

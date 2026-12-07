@@ -19,6 +19,8 @@ import {
   ingresarCodigo,
   nuevaPartida,
   pasoActual,
+  agregarNota,
+  borrarNota,
 } from './engine/juego'
 import type { ArticuloTienda, LineaTerminal, Partida, Resultado, ResumenNivel, TonoPiel } from './engine/juego'
 import type { Buzo } from './engine/tienda'
@@ -32,7 +34,7 @@ import type { Imagenes, AnimSkitch } from './graficos'
 import { activarSonido, activarVoces, ponerVolumen, sonido } from './audio'
 
 export type Pantalla = 'carga' | 'presentacion' | 'titulo' | 'ajustes' | 'ranuras' | 'creador' | 'mapa' | 'juego'
-export type AppCelular = 'inicio' | 'mensajes' | 'objetivos' | 'banco' | 'tienda' | 'libreta' | 'ajustes'
+export type AppCelular = 'inicio' | 'mensajes' | 'objetivos' | 'banco' | 'tienda' | 'libreta' | 'notas' | 'calculadora' | 'ajustes'
 
 const MAX_LINEAS_TERMINAL = 200
 
@@ -63,6 +65,13 @@ interface Estado {
   app: AppCelular
   /** Avisos sin leer en la app Objetivos. */
   avisoObjetivos: boolean
+  /** Dato importante recién descubierto que el celular sugiere guardar en Notas. */
+  notaSugerida: string | null
+  /** Hay algo nuevo para anotar (punto rojo en el ícono de Notas). */
+  avisoNotas: boolean
+  guardarNota: (texto: string) => void
+  borrarNota: (id: number) => void
+  descartarNota: () => void
   /** Animación especial de Skitch y hasta cuándo dura. */
   animacion: { tipo: AnimSkitch; hasta: number } | null
   /** Momento en que Skitch fue atrapado (para la escena del patrullero). */
@@ -204,7 +213,13 @@ export const useJuego = create<Estado>((set, get) => {
       apagonEn: r.efectos.includes('apagon') ? ahora : e.apagonEn,
       avisoObjetivos: hayEleccion && app !== 'objetivos',
       app,
+      notaSugerida: r.notaSugerida ?? e.notaSugerida,
+      avisoNotas: r.notaSugerida ? app !== 'notas' : e.avisoNotas,
     })
+    if (r.notaSugerida) {
+      const ahoraE = get()
+      set({ terminal: [...ahoraE.terminal, { tipo: 'texto' as const, texto: `► Dato importante: ${r.notaSugerida}  (podés guardarlo en Notas del celular)` }].slice(-MAX_LINEAS_TERMINAL) })
+    }
     persistir(get().ranura, r.partida)
   }
 
@@ -223,6 +238,8 @@ export const useJuego = create<Estado>((set, get) => {
     resumen: null,
     app: 'inicio',
     avisoObjetivos: false,
+    notaSugerida: null,
+    avisoNotas: false,
     animacion: null,
     atrapadoEn: 0,
     apagonEn: 0,
@@ -244,8 +261,24 @@ export const useJuego = create<Estado>((set, get) => {
     menuFundido: () => set({ fundirMenu: false }),
     abrirApp: (app) => {
       sonido.clic()
-      set({ app, avisoObjetivos: app === 'objetivos' ? false : get().avisoObjetivos })
+      set({ app, avisoObjetivos: app === 'objetivos' ? false : get().avisoObjetivos, avisoNotas: app === 'notas' ? false : get().avisoNotas })
     },
+    guardarNota: (texto) => {
+      const { partida, ranura, notaSugerida } = get()
+      if (!partida) return
+      const p = agregarNota(partida, texto)
+      set({ partida: p, notaSugerida: notaSugerida && notaSugerida.trim() === texto.trim() ? null : notaSugerida, avisoNotas: false })
+      persistir(ranura, p)
+      sonido.acierto()
+    },
+    borrarNota: (id) => {
+      const { partida, ranura } = get()
+      if (!partida) return
+      const p = borrarNota(partida, id)
+      set({ partida: p })
+      persistir(ranura, p)
+    },
+    descartarNota: () => set({ notaSugerida: null, avisoNotas: false }),
 
     empezarPartida: (ranura, tono) => {
       const p = nuevaPartida(tono)
@@ -260,7 +293,7 @@ export const useJuego = create<Estado>((set, get) => {
       const p = get().partida
       if (!p) return
       limpiarTemporizadores()
-      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, animacion: null, developeric: null, atrapadoEn: 0, apagonEn: 0 })
+      set({ pantalla: 'juego', terminal: [], dialogo: [], resumen: null, app: 'inicio', avisoObjetivos: false, notaSugerida: null, avisoNotas: false, animacion: null, developeric: null, atrapadoEn: 0, apagonEn: 0 })
       aplicar(iniciarNivel(p, id))
     },
     notebook: (texto) => {

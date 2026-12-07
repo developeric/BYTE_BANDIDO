@@ -36,6 +36,7 @@ export const golpe23: Nivel = {
     },
     {
       tipo: 'consulta',
+      anotar: 'Responden directo a Codicia: Bruno Codicia, Ernesto Firma, Nélida Sello, Tobías Fachada y Ramona "Mamba" Ruiz.',
       objetivo: "Ahora solo los que responden directo a Clemente Codicia: nombre y apellido de los empleados cuyo jefe se llama Clemente Codicia.",
       solucion: "SELECT e.nombre, e.apellido FROM empleados e JOIN empleados j ON e.jefe_id = j.id WHERE j.nombre = 'Clemente' AND j.apellido = 'Codicia';",
       ordenImporta: false,

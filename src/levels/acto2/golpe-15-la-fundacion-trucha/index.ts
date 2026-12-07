@@ -30,6 +30,7 @@ export const golpe15: Nivel = {
     },
     {
       tipo: 'consulta',
+      anotar: 'Fundación Sonrisa = cuenta 77. Recibió $2.035.000 en "donaciones" y le pasó $1.900.000 a Grupo Codicia (cuenta 70).',
       objetivo: '¿Y cuánto SALIÓ de la fundación? Sumá los movimientos con cuenta_origen = 77. Columna total.',
       solucion: 'SELECT SUM(monto) AS total FROM movimientos WHERE cuenta_origen = 77;',
       ordenImporta: false,
@@ -45,6 +46,7 @@ export const golpe15: Nivel = {
     },
     {
       tipo: 'eleccion',
+      anotar: 'Objetivo de esta noche: {nombre}, cuenta {cuenta_id}.',
       pregunta: 'Hay dos cuentas fáciles de vaciar esta noche. ¿A quién le robás?',
       opciones: [
         {

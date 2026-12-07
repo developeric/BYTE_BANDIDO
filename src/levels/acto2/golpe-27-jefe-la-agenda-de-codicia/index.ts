@@ -34,6 +34,7 @@ export const golpe27: Nivel = {
     },
     {
       tipo: 'consulta',
+      anotar: 'Codicia viaja a Puerto Consulta del 18 al 21 de diciembre: la Torre Codicia queda vacía.',
       objetivo: "¿Qué hace Codicia entre el 18 y el 21 de diciembre? Columnas fecha, actividad y lugar de su agenda (vecino_id = 1) con fecha BETWEEN '2026-12-18' AND '2026-12-21'.",
       solucion: "SELECT fecha, actividad, lugar FROM agenda WHERE vecino_id = 1 AND fecha BETWEEN '2026-12-18' AND '2026-12-21';",
       ordenImporta: false,

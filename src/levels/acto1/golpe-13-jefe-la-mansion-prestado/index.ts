@@ -18,6 +18,7 @@ export const golpe13: Nivel = {
   pasos: [
     {
       tipo: 'consulta',
+      anotar: 'La mansión de Pedro Prestado es la casa 13.',
       objetivo: 'Encontrá la casa de Pedro Prestado (vecino 2): mostrá todas las columnas de las casas cuyo duenio_id sea 2.',
       solucion: 'SELECT * FROM casas WHERE duenio_id = 2;',
       ordenImporta: false,
@@ -45,6 +46,7 @@ export const golpe13: Nivel = {
     },
     {
       tipo: 'consulta',
+      anotar: 'Casa 13: la caja más valiosa guarda los pagarés de los jubilados ($2.500.000).',
       objetivo: 'Mostrá contenido y valor de las cajas fuertes de la casa 13, de la más valiosa a la menos valiosa.',
       solucion: 'SELECT contenido, valor FROM cajas_fuertes WHERE casa_id = 13 ORDER BY valor DESC;',
       ordenImporta: true,

@@ -58,6 +58,11 @@ interface PasoBase {
   antes?: LineaDialogo[]
   /** Diálogo al completar el paso. */
   despues?: LineaDialogo[]
+  /**
+   * Dato importante que se descubre en este paso (una cuenta, una fecha…).
+   * Al completarlo, el celular le sugiere al jugador guardarlo en Notas. Puede usar {variables}.
+   */
+  anotar?: string
 }
 
 export interface PasoConsulta extends PasoBase {

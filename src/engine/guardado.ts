@@ -47,6 +47,11 @@ export function validarPartida(x: unknown): Partida | null {
   for (const k of ['perdonadoEnPaso', 'rejugando', 'sonido'] as const) {
     if (typeof p[k] !== 'boolean') return null
   }
+  // Notas del celular: opcionales (las partidas de antes no las tienen)
+  if (p.notas !== undefined) {
+    if (!Array.isArray(p.notas)) return null
+    if (!p.notas.every((n) => n && typeof n === 'object' && esNumero(n.id) && typeof n.texto === 'string' && esNumero(n.golpe))) return null
+  }
   return x as Partida
 }
 

@@ -22,6 +22,7 @@ export const golpe20: Nivel = {
   pasos: [
     {
       tipo: 'consulta',
+      anotar: 'Codicia tiene 9 casas sin ningún guardia (LEFT JOIN … WHERE g.id IS NULL).',
       objetivo: 'La direccion de las casas de Codicia (duenio_id = 1) que no tienen ningún guardia.',
       solucion: 'SELECT c.direccion FROM casas c LEFT JOIN guardias g ON g.casa_id = c.id WHERE g.id IS NULL AND c.duenio_id = 1;',
       ordenImporta: false,

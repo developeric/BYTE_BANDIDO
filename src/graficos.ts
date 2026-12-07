@@ -13,7 +13,7 @@ const BASE = `${import.meta.env.BASE_URL}graficos/`
 export const FONDOS: Fondo[] = ['callejon_municipalidad', 'barrio_las_moras', 'guarida_selecta', 'centro_banco', 'mansion_prestado', 'puerto_muelle', 'torre_codicia', 'comisaria']
 const SPRITES_NPC: SpriteActor[] = ['selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'gato', 'codicia', 'lalo', 'mamba']
 const RETRATOS = ['skitch_claro', 'skitch_oscuro', 'developeric', 'selecta', 'bit', 'prestado', 'concejal', 'cocinera', 'vecina', 'vecino', 'vera', 'guardia', 'indice', 'codicia', 'gato', 'lalo', 'mamba'] as const
-const ICONOS = ['moneda_chica', 'sirena', 'honor_aureola', 'honor_cuernos', 'app_mensajes', 'app_objetivos', 'app_banco', 'app_ajustes', 'tienda', 'libreta', 'pista', 'celular'] as const
+const ICONOS = ['moneda_chica', 'sirena', 'honor_aureola', 'honor_cuernos', 'app_mensajes', 'app_objetivos', 'app_banco', 'app_ajustes', 'tienda', 'libreta', 'pista', 'celular', 'app_notas', 'app_calculadora'] as const
 
 /** Filas de la hoja de Skitch (ver graficos/sprites.json). */
 export const ANIM_SKITCH = {

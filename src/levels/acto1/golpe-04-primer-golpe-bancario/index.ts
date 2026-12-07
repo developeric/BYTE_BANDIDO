@@ -68,6 +68,7 @@ export const golpe04: Nivel = {
     {
       tipo: 'consulta',
       antes: [{ personaje: 'selecta', texto: 'Para robar una cuenta primero hay que encontrarla. Los números van SIN comillas: WHERE vecino_id = 2.' }],
+      anotar: 'Cuenta de {nombre}: id {vecino_id}. Si le sobra la plata, robale como máximo el 5 % del saldo.',
       objetivo: 'Buscá la cuenta de {nombre}: mostrá todas las columnas de la tabla cuentas donde vecino_id sea {vecino_id}.',
       solucion: 'SELECT * FROM cuentas WHERE vecino_id = {vecino_id};',
       ordenImporta: false,

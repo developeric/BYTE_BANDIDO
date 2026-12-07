@@ -13,8 +13,12 @@ import {
   elegirOpcion,
   iniciarNivel,
   ingresarCodigo,
+  agregarNota,
+  borrarNota,
   cumple,
   limiteTransferencia,
+  MAX_LARGO_NOTA,
+  notasDe,
   motivoBloqueo,
   nivelDesbloqueado,
   nivelTerminado,
@@ -292,6 +296,38 @@ describe('Acto 2: decisiones con consecuencias', () => {
     expect(fM).not.toMatch(/sigue viva/)
     expect(malo.ultimo.efectos).toContain('apagon')
     expect(bueno.partida.honor).toBeGreaterThan(malo.partida.honor + 150)
+  })
+})
+
+describe('notas del celular', () => {
+  it('se agregan, no se repiten, se borran y se guardan con la partida', () => {
+    let p = nuevaPartida('claro')
+    p = agregarNota(p, '  cuenta 77  ')
+    p = agregarNota(p, 'cuenta 77')
+    p = agregarNota(p, '   ')
+    expect(notasDe(p).map((n) => n.texto)).toEqual(['cuenta 77'])
+    p = agregarNota(p, 'x'.repeat(500))
+    expect(notasDe(p)[1].texto).toHaveLength(MAX_LARGO_NOTA)
+    p = borrarNota(p, notasDe(p)[0].id)
+    expect(notasDe(p)).toHaveLength(1)
+    expect(validarPartida(JSON.parse(JSON.stringify(p)))).not.toBeNull()
+    // Las partidas de antes (sin notas) siguen siendo válidas
+    const vieja: Record<string, unknown> = { ...nuevaPartida('oscuro') }
+    delete vieja.notas
+    expect(validarPartida(vieja)).not.toBeNull()
+    expect(validarPartida({ ...vieja, notas: 'hola' })).toBeNull()
+  })
+
+  it('los datos importantes se sugieren al completar el paso que los descubre', () => {
+    const { partida } = jugarCon({}, 14)
+    let r = iniciarNivel(partida, 15)
+    r = aplicar(r.partida, resolverPaso(SQL, r.partida, 'bueno')!)
+    expect(r.notaSugerida).toBeUndefined()
+    r = aplicar(r.partida, resolverPaso(SQL, r.partida, 'bueno')!)
+    expect(r.notaSugerida).toMatch(/cuenta 77/)
+    r = elegirOpcion(r.partida, 'fundacion')
+    expect(r.notaSugerida).toBe('Objetivo de esta noche: la Fundación Sonrisa, cuenta 77.')
+    expect(niveles.flatMap((n) => n.pasos).filter((x) => x.anotar).length).toBeGreaterThanOrEqual(12)
   })
 })
 

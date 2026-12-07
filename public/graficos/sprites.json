@@ -531,7 +531,9 @@
       "app_ajustes": "ui/app_ajustes.png",
       "celular": "ui/celular.png",
       "honor_aureola": "ui/honor_aureola.png",
-      "honor_cuernos": "ui/honor_cuernos.png"
+      "honor_cuernos": "ui/honor_cuernos.png",
+      "app_notas": "ui/app_notas.png",
+      "app_calculadora": "ui/app_calculadora.png"
     },
     "logo": "ui/logo.png",
     "celular_marco": {

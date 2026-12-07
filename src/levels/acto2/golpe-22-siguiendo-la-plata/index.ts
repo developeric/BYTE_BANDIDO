@@ -19,6 +19,7 @@ export const golpe22: Nivel = {
   pasos: [
     {
       tipo: 'consulta',
+      anotar: 'Entrega en efectivo: Muelle 4, 23 h. Sale de Grupo Codicia (cuenta 70) para el concejal Aníbal Retorno.',
       objetivo: "Los pagos que recibieron los concejales: nombre, apellido, monto y concepto de cada movimiento cuya cuenta destino es de un vecino con ocupacion 'Concejal'.",
       solucion: "SELECT v.nombre, v.apellido, m.monto, m.concepto FROM movimientos m JOIN cuentas c ON m.cuenta_destino = c.id JOIN vecinos v ON c.vecino_id = v.id WHERE v.ocupacion = 'Concejal';",
       ordenImporta: false,

@@ -28,6 +28,7 @@ export const golpe07: Nivel = {
     },
     {
       tipo: 'eleccion',
+      anotar: 'Las 3 cuentas más grandes: Codicia (id 1), Coimas (id 10) y el Comedor Los Gurises de Marga (id 11).',
       pregunta: 'Las tres cuentas más grandes. ¿A quién le robás?',
       opciones: [
         {
